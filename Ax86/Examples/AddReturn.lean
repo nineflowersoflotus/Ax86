@@ -27,10 +27,10 @@ theorem fetch_bytes (m : Memory) :
 /-- All initial flags and registers are allowed. The stack must supply the target. -/
 theorem correct (m : Memory) (r : Registers) (f : Flags) (target : Address)
     (stack : (image m).read32 (r.read .esp) = some target) :
-    runFuel 3 ⟨r, 0, f, image m⟩ =
+    runFuel 3 ⟨r, 0, f, image m, {}⟩ =
       .ok ⟨(r.write .eax 30).write .esp (r.read .esp + 4), target,
-        addFlags 10 20, image m⟩ := by
-  let t : State := ⟨(r.write .eax 10).write .eax 30, 8, addFlags 10 20, image m⟩
+        addFlags 10 20, image m, {}⟩ := by
+  let t : State := ⟨(r.write .eax 10).write .eax 30, 8, addFlags 10 20, image m, {}⟩
   change runFuel 1 t = _
   have ht : tick t = dispatch ret t := rfl
   rw [runFuel, ht]

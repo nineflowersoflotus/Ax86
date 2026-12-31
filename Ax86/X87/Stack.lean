@@ -1,4 +1,4 @@
-import Ax86.Core.Memory
+import Ax86.Core.Registers
 
 /- Intel SDM Vol. 1 §§4.8, 8.1 and Vol. 2 FLD. This module models the
    data-stack effect in isolation. It assumes x87 enabled, no pending unmasked

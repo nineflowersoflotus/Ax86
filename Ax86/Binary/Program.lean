@@ -1,3 +1,4 @@
+import Ax86.X87.Execute
 import Ax86.Binary.Stack
 import Ax86.Binary.ModRM
 
@@ -12,6 +13,7 @@ inductive Action where
   | call (delta : Word32)
   | ret (cleanup : Word16)
   | leave
+  | fp (i : X87.Instr)
   deriving Repr
 
 structure Packet where
@@ -74,9 +76,50 @@ private def byteReg (op : Word8) (n : Nat) : Except DecodeError Reg8 :=
   | some r => .ok r
   | none => .error (.unsupported op)
 
+private def parseFP (op : Word8) : Parser32 Action := fun bs => do
+  let (b, rest) ← byteP bs
+  let m := decodeModRM b
+  let j := b.truncate 3
+  if m.mode == 3 then
+    let i ← match op.toNat, m.reg with
+      | 217, 0 => pure (X87.Instr.dup j)
+      | 223, 4 => if b == 224 then pure (.saveSW none) else throw (.unsupported op)
+      | 216, 2 => pure (.compareReg j false)
+      | 216, 3 => pure (.compareReg j true)
+      | 217, 1 => pure (.exchange j)
+      | 217, 4 =>
+        if b == 224 || b == 225 then pure (.sign (b == 225)) else throw (.unsupported op)
+      | 216, 0 => pure (.reg .add j false)
+      | 216, 1 => pure (.reg .mul j false)
+      | 216, 4 => pure (.reg .sub j false)
+      | 216, 5 => pure (.reg .subr j false)
+      | 222, 0 => pure (.reg .add j true)
+      | 222, 1 => pure (.reg .mul j true)
+      | 222, 4 => pure (.reg .subr j true)
+      | 222, 5 => pure (.reg .sub j true)
+      | _, _ => throw (.unsupported op)
+    return (.fp i, rest)
+  let (.mem a, tail) ← parseRM b rest | throw (.unsupported op)
+  let i ← match op.toNat, m.reg with
+    | 217, 0 => pure (X87.Instr.load a)
+    | 217, 5 => pure (.loadCW a)
+    | 217, 7 => pure (.saveCW a)
+    | 221, 7 => pure (.saveSW (some a))
+    | 216, 2 => pure (.compareMem a false)
+    | 216, 3 => pure (.compareMem a true)
+    | 217, 2 => pure (.store a false)
+    | 217, 3 => pure (.store a true)
+    | 216, 0 => pure (.mem .add a)
+    | 216, 1 => pure (.mem .mul a)
+    | 216, 4 => pure (.mem .sub a)
+    | 216, 5 => pure (.mem .subr a)
+    | _, _ => throw (.unsupported op)
+  return (.fp i, tail)
+
 private def parseAction : Parser32 Action := fun bytes => do
   let (op, bs) ← byteP bytes
   let k := op.toNat
+  if k == 216 || k == 217 || k == 222 || k == 221 || k == 223 then return ← parseFP op bs
   if k == 0xc3 then return (.ret 0, bs)
   if k == 0xc2 then
     let (l, rest) ← byteP bs
@@ -260,4 +303,46 @@ theorem decoder_sound {bs p tail} (scope : Covered bs)
   | jmp d xs => exact aux _ xs _ (.jmp d) h
   | jz d xs => exact aux _ xs _ (.jz d) h
   | jnz d xs => exact aux _ xs _ (.jnz d) h
+end Ax86
+
+namespace Ax86
+/-- The three instruction forms of the vector block. Displacements are
+    arbitrary, signed and scaled in bytes. No constructor calls the decoder. -/
+inductive FPEncoding : List Word8 → Packet → Prop where
+  | load (b) : FPEncoding [0xd9,0x40,b]
+      ⟨.fp (.load {base := some .eax, displacement := BitVec.ofInt 32 (signedByte b)}),3⟩
+  | store (b) : FPEncoding [0xd9,0x58,b]
+      ⟨.fp (.store {base := some .eax, displacement := BitVec.ofInt 32 (signedByte b)} true),3⟩
+  | mul : FPEncoding [0xd8,0xc9] ⟨.fp (.reg .mul 1 false),2⟩
+
+theorem FPEncoding.length_eq {xs p} (h : FPEncoding xs p) : p.length = xs.length := by
+  cases h <;> rfl
+
+theorem FPEncoding.decode {xs p} (h : FPEncoding xs p) (tail : List Word8) :
+    decodePacket (xs ++ tail) = .ok (p, tail) := by
+  have aux (a : Action) (code : List Word8)
+      (hp : parseAction (code ++ tail) = .ok (a, tail)) :
+      decodePacket (code ++ tail) = .ok (⟨a, code.length⟩, tail) := by
+    unfold decodePacket
+    rw [hp, List.length_append]
+    change Except.ok (Packet.mk a (code.length + tail.length - tail.length), tail) = _
+    rw [Nat.add_sub_cancel]
+  cases h <;> try rw [disp8_bits]
+  all_goals apply aux <;> rfl
+
+theorem fp_decode_sound {bs p rest}
+    (scope : (∃ b t, bs = 0xd9 :: 0x40 :: b :: t) ∨
+             (∃ b t, bs = 0xd9 :: 0x58 :: b :: t) ∨ (∃ t, bs = 0xd8 :: 0xc9 :: t))
+    (hd : decodePacket bs = .ok (p, rest)) :
+    ∃ code, bs = code ++ rest ∧ FPEncoding code p ∧ p.length = code.length := by
+  have aux (xs tail : List Word8) (q : Packet) (he : FPEncoding xs q)
+      (h : decodePacket (xs ++ tail) = .ok (p, rest)) :
+      ∃ code, xs ++ tail = code ++ rest ∧ FPEncoding code p ∧ p.length = code.length := by
+    rw [he.decode] at h
+    cases h
+    exact ⟨_,rfl,he,he.length_eq⟩
+  rcases scope with ⟨b,t,rfl⟩ | ⟨b,t,rfl⟩ | ⟨t,rfl⟩
+  · exact aux _ t _ (.load b) hd
+  · exact aux _ t _ (.store b) hd
+  · exact aux _ t _ .mul hd
 end Ax86

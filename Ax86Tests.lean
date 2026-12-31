@@ -212,3 +212,59 @@ example : (match chooseTick (start [0x74,0,0x74,5])
       | _ => false
     | _ => false) = true := by decide
 end SprintTests
+
+namespace IntegratedFP
+set_option maxRecDepth 8192
+set_option maxHeartbeats 2500000
+open X87
+example : (Scale.result 3 0xb7f).memory.read32 0x1004 = some 0x3fc00002 := by decide
+example : (Scale.result 3 0xf7f).memory.read32 0x1004 = some 0x3fc00001 := by decide
+example : (Scale.result 2 0x7f).fpu.status.low = 32 := by decide
+example : (Scale.result 2 0x27f).fpu.status.low = 0 := by decide
+example : (match runFuel 3 (Scale.initial 0x35f) with
+  | .error (.fpUnsupported .unmaskedPrecision) => true | _ => false) = true := by decide
+example : (match runFuel 2 (Scale.initial 0x17f) with
+  | .error (.fpUnsupported .reservedPC) => true | _ => false) = true := by decide
+example : (match tick (ProgramTests.start [0xd9,0xc9]) with
+  | .error (.fpUnsupported .empty) => true | _ => false) = true := by decide
+example : (match tick (ProgramTests.start [0xd9,0x44,0x24]) with
+  | .error (.fetch 3) => true | _ => false) = true := by decide
+example : (match decodePacket [0xd8,0xf1] with
+  | .error (.unsupported _) => true | _ => false) = true := by decide
+example : tagWord {} = 65535 := by decide
+example : tagWord (Scale.initial 0x37f).fpu = 65532 := by decide
+example : binary32 1 = .finite ⟨false,1,-149⟩ := by decide
+example : binary64 1 = .finite ⟨false,1,-1074⟩ := by decide
+example : binary64 0xfff0000000000000 = .infinity true := by decide
+example : binary32 0x7fc00001 = .nan false true 0x400001 := by decide
+example : Extended.value ⟨false,1,1⟩ = .unsupported := by decide
+example : (match asSingle ⟨false,1,-130⟩ (quantize ⟨false,1,-130⟩ 24 .nearestEven) with
+  | .error .tiny => true | _ => false) = true := by decide
+example : (match asSingle ⟨false,1,128⟩ (quantize ⟨false,1,128⟩ 24 .down) with
+  | .error .overflow => true | _ => false) = true := by decide
+def fpCheck (bs : List Word8) (n : Nat) (p : Stack → Bool) : Bool :=
+  match runFuel n { Scale.initial 0x37f with eip := 0, memory := fun a => bs[a.toNat]? } with
+  | .ok t => p t.fpu
+  | _ => false
+example : fpCheck [0xd9,0xc0,0xd9,0xe0,0xd9,0xc9] 3 (fun f =>
+    f.st 0 == some Scale.scalar && f.st 1 == some { Scale.scalar with sign := true }) := by decide
+example : fpCheck [0xd9,0xe0,0xd9,0xe1] 2 (fun f => f.st 0 == some Scale.scalar) := by decide
+example : fpCheck [0xd9,0xc0,0xde,0xe9] 2 (fun f =>
+    f.st 0 == some ⟨false,0,0⟩ && f.status.top == 0) := by decide
+end IntegratedFP
+
+namespace FPWordTests
+open X87
+example : (match runFuel 2 { Scale.initial 0x37f with
+                              eip := 0
+                              memory := (ProgramTests.start [0xd8,0xd0,0xdf,0xe0]).memory } with
+  | .ok t => t.regs.read .eax == 0x4000
+  | _ => false) = true := by decide
+example : (match tick (ProgramTests.start [0xdf,0xe0]) with
+  | .error (.fpUnsupported .unknownStatus) => true | _ => false) = true := by decide
+example : (match runFuel 2 (ProgramTests.start [0xd9,0x3c,0x24,0xd9,0x2c,0x24]) with
+  | .ok t => t.memory.read32 0x1000 == some 0x37f && t.fpu.control == 0x37f
+  | _ => false) = true := by decide
+example : IntegratedFP.fpCheck [0xd9,0xc0,0xd8,0xd9] 2 (fun f =>
+    f.status.c3 == some true && f.status.top == 0) := by decide
+end FPWordTests

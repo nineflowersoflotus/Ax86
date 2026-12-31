@@ -7,3 +7,4 @@ import Ax86.Examples.AddReturn
 import Ax86.Verification.Symbolic
 import Ax86.Examples.Virtual8283D0
 import Ax86.X87.Stack
+import Ax86.Examples.Scale

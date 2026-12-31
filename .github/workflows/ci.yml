@@ -50,3 +50,6 @@ jobs:
           py="$RUNNER_TEMP/ax86-venv/bin/python"
           "$py" -m pip install --only-binary=:all: unicorn==2.1.4
           "$py" tests/differential.py
+
+      - name: Compare rounding, stack and status with native x87
+        run: python3 tests/x87.py

@@ -7,6 +7,7 @@ inductive Fault where
   | data (err : MemoryFault)
   | undefinedCondition (cc : BitVec 4)
   | tooLong
+  | fpUnsupported (reason : X87.Limit)
   deriving Repr
 
 /-- Exact OR on independent, partially known Booleans. -/
@@ -53,6 +54,12 @@ def dispatch (p : Packet) (s : State) : Except Fault State :=
   -- Packet length is authoritative even for manually constructed packets.
   | .linear (.register d) => .ok (execute { d with length := p.length } s)
   | .linear (.memory i _) => (step (.memory i p.length) s).mapError Fault.data
+  | .fp i =>
+    match X87.executeFP s i with
+    | .ok t => .ok { t with eip := ip }
+    | .error (.read a) => .error (.data (.read a))
+    | .error (.write a) => .error (.data (.write a))
+    | .error (.unsupported why) => .error (.fpUnsupported why)
   | .lea dst a => .ok { s.setReg dst (a.eval s) with eip := ip }
   | .jump d => .ok { s with eip := ip + d }
   | .branch cc d =>
@@ -101,4 +108,20 @@ theorem fetch_two {m : Memory} {pc : Address} {b c : Word8} {p : Packet}
     (hd : decodePacket [b,c] = .ok (p, [])) : fetch m pc = .ok p := by
   unfold fetch
   simp only [gather, hb, hc, List.nil_append, List.cons_append, ht, hd]
+end Ax86
+
+namespace Ax86
+theorem fp_advance {i n s t} (h : dispatch ⟨.fp i,n⟩ s = .ok t) :
+    t.eip = s.eip + BitVec.ofNat 32 n := by
+  simp only [dispatch] at h
+  split at h <;> cases h
+  rfl
+
+theorem integer_preserves_fpu (d : Decoded) (s : State) :
+    (execute d s).fpu = s.fpu := by
+  obtain ⟨i,n⟩ := d
+  cases i with
+  | alu op dst src => cases op <;> rfl
+  | unary op dst => cases op <;> rfl
+  | _ => rfl
 end Ax86
