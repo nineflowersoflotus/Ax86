@@ -24,3 +24,16 @@ example : (run [⟨.movImm .eax 10, 5⟩, ⟨.addImm .eax 20, 5⟩]
 example : (match decodeOne [5, 20, 0, 0, 0] with
   | .ok (d, []) => (execute d State.initial).regs.read .eax
   | _ => 0) = 20 := by decide
+
+example : (decodeModRM 0xc1).mode = 3 := by decide
+example : (decodeModRM 0xc1).rm = 1 := by decide
+example : (match decodeRegisterMov 0x89 0xc1 with
+  | some (.movReg .ecx .eax) => true
+  | _ => false) = true := by decide
+example : (Memory.read32 (fun _ => some 0x12) 0) = some 0x12121212 := by decide
+example : (match executeMemory (.push .eax) State.initial with
+  | .error (.write _) => true
+  | _ => false) = true := by decide
+example : (match executeMemory (.pop .esp) { State.initial with memory := fun _ => some 1 } with
+  | .ok s => s.regs.read .esp
+  | _ => 0) = 0x01010101 := by decide
