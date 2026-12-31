@@ -1,9 +1,17 @@
 import Ax86.ISA.Instruction
+import Ax86.Semantics.Arithmetic
 namespace Ax86
 def execute (d : Decoded) (s : State) : State :=
   let next := match d.instruction with
     | .movImm dst v => s.setReg dst v
     | .movReg dst src => s.setReg dst (s.regs.read src)
+    | .addImm dst v =>
+      let a := s.regs.read dst
+      { s.setReg dst (a + v) with flags := addFlags a v }
+    | .subImm dst v =>
+      let a := s.regs.read dst
+      { s.setReg dst (a - v) with flags := subFlags a v }
+    | .cmpImm dst v => { s with flags := subFlags (s.regs.read dst) v }
     | .nop => s
   { next with eip := s.eip + BitVec.ofNat 32 d.length }
 def run : List Decoded → State → State

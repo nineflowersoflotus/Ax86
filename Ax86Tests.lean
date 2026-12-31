@@ -10,3 +10,17 @@ example : (match decodeOne [0xB8, 10] with
 example : (match decodeOne [0xCC] with
   | .error (.unsupported _) => true
   | _ => false) = true := by decide
+
+example : (addFlags 0xffffffff 1).cf = some true := by decide
+example : (addFlags 0xffffffff 1).zf = some true := by decide
+example : (addFlags 0x7fffffff 1).ofl = some true := by decide
+example : (subFlags 0 1).cf = some true := by decide
+example : (subFlags 0x80000000 1).ofl = some true := by decide
+example : (addFlags 15 1).af = some true := by decide
+example : parity8 3 = true := by decide
+example : parity8 1 = false := by decide
+example : (run [⟨.movImm .eax 10, 5⟩, ⟨.addImm .eax 20, 5⟩]
+  State.initial).regs.read .eax = 30 := by decide
+example : (match decodeOne [5, 20, 0, 0, 0] with
+  | .ok (d, []) => (execute d State.initial).regs.read .eax
+  | _ => 0) = 20 := by decide

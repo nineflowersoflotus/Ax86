@@ -16,6 +16,15 @@ def decodeOne (bytes : List Word8) : Except DecodeError (Decoded × List Word8) 
   | op :: rest =>
     if op.toNat = 144 then
       .ok (⟨.nop, 1⟩, rest)
+    else if op.toNat = 5 ∨ op.toNat = 45 ∨ op.toNat = 61 then
+      match rest with
+      | a :: b :: c :: d :: tail =>
+        let v := littleEndian32 a b c d
+        let i := if op.toNat = 5 then Instruction.addImm .eax v
+          else if op.toNat = 45 then Instruction.subImm .eax v
+          else Instruction.cmpImm .eax v
+        .ok (⟨i, 5⟩, tail)
+      | _ => .error .truncated
     else if 184 ≤ op.toNat ∧ op.toNat ≤ 191 then
       match rest with
       | a :: b :: c :: d :: tail =>
