@@ -19,3 +19,35 @@ def Memory.write32 (m : Memory) (a : Address) (v : Word32) : Option Memory :=
   else none
 
 end Ax86
+
+namespace Ax86.Memory
+
+theorem write32_frame {m m' : Memory} {a p : Address} {v : Word32}
+    (h : m.write32 a v = some m') (h0 : p ≠ a) (h1 : p ≠ a + 1)
+    (h2 : p ≠ a + 2) (h3 : p ≠ a + 3) : m' p = m p := by
+  unfold write32 at h
+  split at h
+  · cases h
+    simp only [if_neg h0, if_neg h1, if_neg h2, if_neg h3]
+  · contradiction
+
+theorem read32_write32 {m m' : Memory} {a : Address} {v : Word32}
+    (h : m.write32 a v = some m') : m'.read32 a = some v := by
+  unfold write32 at h
+  split at h
+  · cases h
+    have h1 : a + 1 ≠ a := by bv_decide
+    have h2 : a + 2 ≠ a := by bv_decide
+    have h3 : a + 3 ≠ a := by bv_decide
+    have h21 : a + 2 ≠ a + 1 := by bv_decide
+    have h31 : a + 3 ≠ a + 1 := by bv_decide
+    have h32 : a + 3 ≠ a + 2 := by bv_decide
+    simp only [read32, if_true, if_neg h1, if_neg h2, if_neg h3,
+      if_neg h21, if_neg h31, if_neg h32, Option.bind_eq_bind, Option.some_bind,
+      pure, Option.pure_def, Option.some.injEq]
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_ofNat]
+    have := v.isLt
+    omega
+  · contradiction
+end Ax86.Memory

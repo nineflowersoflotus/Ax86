@@ -3,3 +3,7 @@ import Ax86.Verification.Hoare
 import Ax86.Semantics.Memory
 import Ax86.Binary.ModRM
 import Ax86.Binary.Stack
+import Ax86.Examples.AddReturn
+import Ax86.Verification.Symbolic
+import Ax86.Examples.Virtual8283D0
+import Ax86.X87.Stack

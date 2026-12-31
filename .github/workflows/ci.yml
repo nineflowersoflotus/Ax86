@@ -36,9 +36,17 @@ jobs:
       - name: Reject proof placeholders
         shell: bash
         run: |
-          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean; then
+          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean tests; then
             exit 1
           else
             status=$?
             test "$status" -eq 1
           fi
+
+      - name: Compare IA-32 execution with Unicorn
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ax86-venv"
+          py="$RUNNER_TEMP/ax86-venv/bin/python"
+          "$py" -m pip install --only-binary=:all: unicorn==2.1.4
+          "$py" tests/differential.py

@@ -43,7 +43,8 @@ example : (match decodeOperation [0x50] with
   | _ => false) = true := by decide
 
 example : (match runChecked [.memory (.push .eax) 1, .memory (.pop .ecx) 1]
-    { State.initial with regs := fun r => if r = .esp then 0x1000 else 42,
+    { State.initial with
+      regs := fun r => if r = .esp then 0x1000 else 42
       memory := fun _ => some 0 } with
   | .ok s => s.regs.read .ecx == 42 && s.regs.read .esp == 0x1000 && s.eip == 2
   | _ => false) = true := by decide
@@ -51,3 +52,163 @@ example : (match runChecked [.memory (.push .eax) 1, .memory (.pop .ecx) 1]
 example : (match runChecked [.memory (.push .eax) 1] State.initial with
   | .error (.write _) => true
   | _ => false) = true := by decide
+
+namespace ProgramTests
+def start (code : List Word8) (sp : Word32 := 0x1000) : State :=
+  { State.initial with
+    regs := fun r => if r = .esp then sp else 0
+    memory := fun a => if 0xffc ≤ a.toNat && a.toNat < 0x1004 then some 0
+      else code[a.toNat]? }
+
+def check (code : List Word8) (n : Nat) (p : State → Bool) : Bool :=
+  match runFuel n (start code) with
+  | .ok s => p s
+  | _ => false
+
+example : check AddReturn.bytes 3 (fun s =>
+    s.regs.read .eax == 30 && s.regs.read .esp == 0x1004 && s.eip == 0) := by decide
+example : check [0xe8,1,0,0,0,0x90,0xc3] 2 (fun s =>
+    s.eip == 5 && s.regs.read .esp == 0x1000 && s.memory.read32 0xffc == some 5) := by decide
+example : check [0xc2,8,0] 1 (fun s => s.regs.read .esp == 0x100c) := by decide
+example : check [0x83,0xc0,0xff] 1 (fun s =>
+    s.regs.read .eax == 0xffffffff && s.flags.sf == some true && s.eip == 3) := by decide
+example : check [0x31,0xc0,0x74,0xfc] 2 (fun s =>
+    s.eip == 0 && s.flags.af == none && s.flags.pf == some true) := by decide
+example : check [0x39,0xc0,0x0f,0x85,1,0,0,0] 2 (fun s => s.eip == 8) := by decide
+example : check [0xeb,0xfe] 3 (fun s => s.eip == 0) := by decide
+example : check [0xb4,0xaa,0xb0,0xbb] 2 (fun s => s.regs.read .eax == 0xaabb) := by decide
+example : check [0x83,0xe8,1,0x40] 2 (fun s =>
+    s.flags.cf == some true && s.flags.zf == some true) := by decide
+example : check [0x8d,0x44,0x24,0xfc] 1 (fun s =>
+    s.regs.read .eax == 0xffc && s.eip == 4) := by decide
+example : check [0x41,0x8d,0x04,0x8d,8,0,0,0] 2 (fun s =>
+    s.regs.read .eax == 12 && s.eip == 8) := by decide
+example : check [0x40,0x89,0x04,0x24,0x8b,0x0c,0x24] 3 (fun s =>
+    s.regs.read .ecx == 1 && s.eip == 7) := by decide
+example : check [0x89,0xe5,0xc9] 2 (fun s =>
+    s.regs.read .ebp == 0 && s.regs.read .esp == 0x1004) := by decide
+example : (match tick (start [0x74,1]) with
+  | .error (.undefinedCondition _) => true | _ => false) = true := by decide
+example : (match tick (start [0x8b,4]) with
+  | .error (.fetch 2) => true | _ => false) = true := by decide
+example : (match tick (start [0x66]) with
+  | .error (.decode (.unsupported _)) => true | _ => false) = true := by decide
+example : (match tick (start [0xc3] 0x5000) with
+  | .error (.data (.read 0x5000)) => true | _ => false) = true := by decide
+end ProgramTests
+
+-- Regression for inverted compound conditions (JA, JGE, JG).
+example : [7#4, 13#4, 15#4].map (condition
+    { cf := some false, zf := some false, sf := some false, ofl := some false }) =
+    [some true, some true, some true] := by decide
+
+example : ProgramTests.check [0x81,0xc0,0,0,0,0x80,0xf7,0xd8] 2
+    (fun s => s.flags.ofl == some true && s.flags.cf == some true && s.eip == 8) := by decide
+example : ProgramTests.check [0x83,0xc8,1,0xf7,0xd0] 2
+    (fun s => s.regs.read .eax == 0xfffffffe && s.flags.sf == some false) := by decide
+example : (match tick (ProgramTests.start [0xe8,0,0,0,0] 0x8000) with
+  | .error (.data (.write 0x7ffc)) => true | _ => false) = true := by decide
+
+namespace SprintTests
+open ProgramTests
+-- Unknown inputs cannot block a decision already forced by a known flag.
+example : condition { cf := some true } 6 = some true := by decide
+example : condition { zf := some true } 7 = some false := by decide
+example : condition { zf := some true } 14 = some true := by decide
+example : condition { zf := some true } 15 = some false := by decide
+example : condition { zf := some false } 14 = none := by decide
+
+example : (match dispatch ⟨.linear (.register ⟨.nop, 7⟩), 1⟩ State.initial with
+  | .ok t => t.eip == 1 | _ => false) = true := by decide
+example : (match dispatch ⟨.linear (.memory (.push .eax) 7), 1⟩ (start []) with
+  | .ok t => t.eip == 1 | _ => false) = true := by decide
+
+def pcAfter (z : Bool) :=
+  match chooseTick (start [0x74,0x7f]) ⟨false,false,false,z,false,false⟩ with
+  | .ok t => some t.eip
+  | _ => none
+example : pcAfter true = some 129 ∧ pcAfter false = some 2 := by decide
+example : check [0xb4,0x80,0x0f,0xbe,0xcc,0x0f,0xb6,0xd4] 3 (fun s =>
+    s.regs.read .ecx == 0xffffff80 && s.regs.read .edx == 128 && s.eip == 8) := by decide
+example : check [0xb4,0xff,0x30,0xe0] 2 (fun s =>
+    s.regs.read .eax == 0xffff && s.flags.sf == some true && s.flags.af == none) := by decide
+example : check [0xb8,0x78,0x56,0x34,0x12,0x32,0xc0,0xc3] 3 (fun s =>
+    s.regs.read .eax == 0x12345600 && s.eip == 0 && s.regs.read .esp == 0x1004 &&
+    s.flags.pf == some true && s.flags.zf == some true && s.flags.af == none) := by decide
+
+def truncated (bs : List Word8) : Bool :=
+  match decodePacket bs with
+  | .error .truncated => true
+  | _ => false
+example : [[0x0f,0xbe], [0x32], [0x8b,0x04,0x25,1,2,3], [0xc2,0], [0x0f,0x85,0]].all
+    truncated = true := by decide
+example : (match (runTo 8 1 (start [0x8d,0xc0])).reason with
+  | .unsupported 0x8d => true | _ => false) = true := by decide
+example : (match (runTo 8 1 (start [0x0f,0xb6,0x00])).reason with
+  | .unsupported _ => true | _ => false) = true := by decide
+example : (match (runTo 1 1 (start [0x90])).reason with
+  | .stopped => true | _ => false) = true := by decide
+example : (runTo 0 0 State.initial).history.length = 0 := by decide
+example : (match runTo 2 4 (start [0xeb,0xfe]) with
+  | ⟨xs,_,.exhausted⟩ => xs.length == 4 | _ => false) = true := by decide
+example : (match runTo 8 2 (start [0x90,0x32]) with
+  | ⟨[_],t,.fault (.fetch 2)⟩ => t.eip == 1 | _ => false) = true := by decide
+example : (match (runTo 8 1 (start [0x74,0])).reason with
+  | .unresolved 4 => true | _ => false) = true := by decide
+
+open Symbolic
+def block : List Line := [⟨.load .eax .esp 0, 3⟩, ⟨.add .eax .ecx, 2⟩, ⟨.cmp .eax .edx, 2⟩]
+example : ((compile block).regs .eax).eval (start []) = some 0 := by decide
+example : Guard.eval (start []) ⟨(compile block).flags, 4⟩ = some true := by decide
+example : ((compile block).regs .eax).eval State.initial = none := by decide
+example (s : State) (h : ∃ x, s.memory.read32 (s.regs.read .esp) = some x) :
+    Obligations s {} block := by
+  unfold block
+  ax86_reads
+  exact h
+end SprintTests
+
+namespace X87Tests
+open X87
+example : (match fld32 {} 0x3fc00000 with
+  | .ok s => s.status.top == 7 && s.status.c1 == some false &&
+    s.st 0 == some ⟨false, 16383, 0xc000000000000000⟩
+  | _ => false) = true := by decide
+example : (match widen 0x80000000 with
+  | .ok x => x == ⟨true,0,0⟩ | _ => false) = true := by decide
+example : (match widen 1 with | .error .subnormal => true | _ => false) = true := by decide
+example : (match widen 0x7f800000 with | .error .special => true | _ => false) = true := by decide
+example : (match fld32 { slots := fun _ => some ⟨false,0,0⟩ } 0 with
+  | .error .occupiedDestination => true | _ => false) = true := by decide
+example : [0x037f,0x077f,0x0b7f,0x0f7f].map rounding =
+    [.nearestEven,.down,.up,.towardZero] := by decide
+end X87Tests
+
+namespace SprintTests
+open ProgramTests Symbolic
+/-- MOV EAX,[ESP] / ADD EAX,ECX / CMP EAX,EDX -/
+def input : State := start [0x8b,0x04,0x24,0x01,0xc8,0x39,0xd0]
+
+theorem fetched_block : ∃ t, runFuel 3 input = .ok t ∧
+    t.regs.read .eax = 0 ∧ condition t.flags 4 = some true ∧ t.eip = 7 := by
+  have layout : Layout input.memory input.eip block := ⟨rfl, rfl, rfl, trivial⟩
+  have safe : Obligations input {} block := ⟨⟨0,rfl⟩, trivial, trivial, trivial⟩
+  obtain ⟨u, hu, model⟩ := bytes_sound input block {} input (initial input) safe layout
+  have a : some (0 : Word32) = some (u.regs.read .eax) := model.reg .eax
+  have b : some (subFlags 0 0) = some u.flags := model.flags
+  refine ⟨u, hu, (Option.some.inj a).symm, ?_, model.ip⟩
+  rw [← Option.some.inj b]
+  rfl
+
+example (s : State) (h : s.eip = 0) : wpN 0 (fun t => t.eip = 0) s := by
+  ax86_wp
+  simp [h]
+
+-- The same resolution of ZF must persist across two successive conditional jumps.
+example : (match chooseTick (start [0x74,0,0x74,5])
+    ⟨false,false,false,true,false,false⟩ with
+    | .ok t => match chooseTick t ⟨false,false,false,false,false,false⟩ with
+      | .ok u => u.eip == 9
+      | _ => false
+    | _ => false) = true := by decide
+end SprintTests

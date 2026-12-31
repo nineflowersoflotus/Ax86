@@ -33,6 +33,6 @@ def executeMemory (i : MemoryInstruction) (s : State) : Except MemoryFault State
 theorem push_unmapped (s : State) (r : Reg32)
     (h : s.memory.write32 (s.regs.read .esp - 4) (s.regs.read r) = none) :
     executeMemory (.push r) s = .error (.write (s.regs.read .esp - 4)) := by
-  simp [executeMemory, h]
+  simp only [executeMemory, h]
 
 end Ax86

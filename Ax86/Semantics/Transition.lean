@@ -28,6 +28,6 @@ theorem register_run (ds : List Decoded) (s : State) :
   induction ds generalizing s with
   | nil => rfl
   | cons d rest ih =>
-    simp [runChecked, step, run, ih]
+    exact ih (execute d s)
 
 end Ax86
