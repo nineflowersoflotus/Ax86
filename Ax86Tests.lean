@@ -37,3 +37,17 @@ example : (match executeMemory (.push .eax) State.initial with
 example : (match executeMemory (.pop .esp) { State.initial with memory := fun _ => some 1 } with
   | .ok s => s.regs.read .esp
   | _ => 0) = 0x01010101 := by decide
+
+example : (match decodeOperation [0x50] with
+  | .ok (.memory (.push .eax) 1, []) => true
+  | _ => false) = true := by decide
+
+example : (match runChecked [.memory (.push .eax) 1, .memory (.pop .ecx) 1]
+    { State.initial with regs := fun r => if r = .esp then 0x1000 else 42,
+      memory := fun _ => some 0 } with
+  | .ok s => s.regs.read .ecx == 42 && s.regs.read .esp == 0x1000 && s.eip == 2
+  | _ => false) = true := by decide
+
+example : (match runChecked [.memory (.push .eax) 1] State.initial with
+  | .error (.write _) => true
+  | _ => false) = true := by decide
