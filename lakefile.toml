@@ -1,0 +1,7 @@
+name = "ax86"
+version = "0.1.0"
+defaultTargets = ["Ax86", "Ax86Tests"]
+[[lean_lib]]
+name = "Ax86"
+[[lean_lib]]
+name = "Ax86Tests"

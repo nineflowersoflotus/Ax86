@@ -1,0 +1,16 @@
+import Ax86.Semantics.Execution
+namespace Ax86
+abbrev Assertion := State → Prop
+def Hoare (pre : Assertion) (code : List Decoded) (post : Assertion) : Prop :=
+  ∀ s, pre s → post (run code s)
+theorem hoare_seq (p q r : Assertion) (a b : List Decoded)
+    (ha : Hoare p a q) (hb : Hoare q b r) : Hoare p (a ++ b) r := by
+  intro s hs
+  rw [run_append]
+  exact hb _ (ha s hs)
+theorem mov_imm (r : Reg32) (v : Word32) :
+    Hoare (fun _ => True) [⟨.movImm r v, 5⟩]
+      (fun s => s.regs.read r = v) := by
+  intro s _
+  simp [run, execute, State.setReg]
+end Ax86
