@@ -1,12 +1,15 @@
 name: Lean CI
 on: [push, pull_request, workflow_dispatch]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Initialize Git with matching object format
+      - name: Fetch exact source revision
+        shell: bash
         run: |
           case "${#GITHUB_SHA}" in
             40) format=sha1 ;;
@@ -15,16 +18,27 @@ jobs:
           esac
           git init --object-format="$format"
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify checked-out revision
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - uses: leanprover/lean-action@v1
-      - run: lake build
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Install Lean toolchain
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build
+        run: lake build
+
       - name: Reject proof placeholders
+        shell: bash
         run: |
           if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean; then
             exit 1
+          else
+            status=$?
+            test "$status" -eq 1
           fi
