@@ -1,0 +1,36 @@
+{
+  "sha256": "457b595ae70e92031b04954de36525e52dd9ab5eb5f7364480ad2542e8a7d67b",
+  "image_base": 4194304,
+  "ranges": [
+    {
+      "name": "impulse",
+      "va": 4630505,
+      "hex": "d98658010000d9e8def1d95c2410d9442410d9c0d88c24c0000000d95c2404d9c0d88c24c4000000d95c2408d88c24c8000000d95c240cd9442404d88624010000d99e24010000d98628010000d8442408d99e28010000d944240cd8862c010000d99e2c010000"
+    },
+    {
+      "name": "inlineScale",
+      "va": 6377380,
+      "hex": "dd05400d9000d905a4a9c100e8bb7b2400d95c2410d9442410d95c2410d903d9442410d9c0decad9c9d91bd9c0d84b04d95b04d84b08d95b08"
+    },
+    {
+      "name": "scaleCall",
+      "va": 6377300,
+      "hex": "dd05f8fc8f00d905a4a9c100e80b7c2400d95c2410d9442410518bcbd91c24e808552700"
+    },
+    {
+      "name": "shared",
+      "va": 8955008,
+      "hex": "8bc1d900d9442404d9c0decad9c9d918d94004d8c9d95804d84808d95808c20400"
+    },
+    {
+      "name": "baseInline",
+      "va": 9440576,
+      "hex": "000000606666ee3f"
+    },
+    {
+      "name": "baseShared",
+      "va": 9436408,
+      "hex": "0000008014aeef3f"
+    }
+  ]
+}

@@ -122,7 +122,7 @@ def quantize (x : Dyadic) (p : Nat) (rc : Rounding) : Quantized :=
     r != 0, z != q⟩
 
 inductive Limit where
-  | empty | full | special | denormal | reservedPC | overflow | tiny
+  | empty | full | special | denormal | reservedPC | overflow | tiny | invalidDivision | zeroDivisor
   | pending | unmaskedPrecision | unknownStatus
   deriving Repr
 

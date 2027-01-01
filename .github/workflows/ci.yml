@@ -58,3 +58,9 @@ jobs:
         run: |
           python3 tests/bully_bytes.py
           python3 tests/steering.py
+
+      - name: Check impulse and velocity fixtures
+        run: python3 tests/bully_bytes.py --velocity
+
+      - name: Build pinned Mathlib physics integration
+        run: bash integration/build.sh

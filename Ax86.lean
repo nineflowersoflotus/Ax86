@@ -20,3 +20,6 @@ import Ax86.Refinement.FloatingPoint.Normal
 import Ax86.CaseStudies.Bully.SteeringDomain
 import Ax86.CaseStudies.Bully.SteeringJoin
 import Ax86.CaseStudies.Bully.Coefficient
+import Ax86.CaseStudies.Bully.Damping
+import Ax86.Verification.X87.Division
+import Ax86.CaseStudies.Bully.Reciprocal

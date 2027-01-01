@@ -15,6 +15,9 @@ rows = [f"{127 + pc*256 + rc*1024} {a} {b} {op}"
         for pc in (0, 2, 3) for rc in range(4)
         for a, b in pairs for op in (193, 201, 225, 233)]
 
+rows += [f"{127 + pc*256 + rc*1024} {a} {b} {op}"
+         for pc in (0,2,3) for rc in range(4) for a,b in pairs
+         if a and b and b != 0x80000000 for op in (241,249,497,505)]
 def run(cmd):
     return subprocess.check_output(cmd, text=True, input="\n".join(rows)+"\n").splitlines()
 

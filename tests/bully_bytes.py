@@ -9,10 +9,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-fixture = json.loads(Path("tests/fixtures/bully_steering.json").read_text())
+velocity = "--velocity" in sys.argv
+if velocity:
+    sys.argv.remove("--velocity")
+fixture = json.loads(Path("tests/fixtures/velocity.json" if velocity else "tests/fixtures/bully_steering.json").read_text())
 rows = {r["name"]: bytes.fromhex(r["hex"]) for r in fixture["ranges"]}
 out = subprocess.check_output(
-    ["lake", "env", "lean", "--run", "tests/Steering.lean", "fixture"], text=True)
+    ["lake", "env", "lean", "--run", "tests/Velocity.lean" if velocity else "tests/Steering.lean", "fixture"], text=True)
 actual = {}
 for line in out.splitlines():
     name, *values = line.split()

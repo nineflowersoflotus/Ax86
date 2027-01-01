@@ -83,7 +83,42 @@ def calculate (s : Stack) (op : MathOp) (i : Index) (rhs : Extended)
   let t ← finish (s.put i v) q.inexact q.increased
   return if pop then dropTop t else t
 
+/-- Exact ratio rounded once to p significant bits. The binade is found
+    by comparing aligned leading bits before quotient/remainder rounding. -/
+def divideQ (a b : Dyadic) (p : Nat) (rc : Rounding) : Quantized :=
+  let i := leading a.mant a.mant
+  let j := leading b.mant b.mant
+  let k : Int := (i : Int) - j - (if a.mant * 2^j < b.mant * 2^i then 1 else 0)
+  let shift : Int := p - 1 - k
+  let n := a.mant * 2^shift.toNat
+  let d := b.mant * 2^(-shift).toNat
+  let z := rounded rc (a.neg != b.neg) (n/d) (n%d) d
+  let carry := z == 2^p
+  ⟨if carry then z/2 else z, a.exp-b.exp+k+(if carry then 1 else 0),
+    n%d != 0,z != n/d⟩
+
+def divide (s : Stack) (i : Index) (reverse pop : Bool) : Except Limit Stack := do
+  let lhs ← finite (← operand s (if pop then i else 0))
+  let rhs ← finite (← operand s (if pop then 0 else i))
+  let a := if reverse then rhs else lhs
+  let b := if reverse then lhs else rhs
+  if b.mant == 0 then throw (if a.mant == 0 then .invalidDivision else .zeroDivisor)
+  let some p := precision s.control | throw .reservedPC
+  let q := divideQ a b p (rounding s.control)
+  let dst := if pop then i else 0
+  let t ← if a.mant == 0 then
+      finish (s.put dst ⟨a.neg != b.neg,0,0⟩) false false
+    else do
+      if q.unbiased < -16382 || (q.unbiased == -16382 && q.increased &&
+          q.significand == 2^(p-1)) then throw .tiny
+      if q.unbiased > 16383 then throw .overflow
+      let v : Extended := ⟨a.neg != b.neg,BitVec.ofInt 15 (q.unbiased+16383),
+        BitVec.ofNat 64 (q.significand * 2^(64-p))⟩
+      finish (s.put dst v) q.inexact q.increased
+  return if pop then dropTop t else t
+
 inductive Instr where
+  | divReg (i : Index) (reverse pop : Bool)
   | load (a : EffectiveAddress)
   | loadDouble (a : EffectiveAddress)
   | loadInt (a : EffectiveAddress)
@@ -156,6 +191,7 @@ def store16 (s : State) (a : Address) (w : Word16) : Except Failure State :=
 
 def applyReg (s : Stack) (i : Instr) : Except Limit Stack := do
   match i with
+  | .divReg i rev pop => divide s i rev pop
   | .compareReg j pop => compareFinite s (← operand s j) pop
   | .storeRegPop j =>
     let a ← operand s 0

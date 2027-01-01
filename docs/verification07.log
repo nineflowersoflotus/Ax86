@@ -1,0 +1,160 @@
+ℹ [32/54] Replayed Ax86.CaseStudies.Bully.SteeringRefinement
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:95:0: 'Ax86.X87.normal64_exact' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:96:0: 'Ax86.FPEncoding.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:97:0: 'Ax86.CaseStudies.Bully.Steering.steering_machine_correctness' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:98:0: 'Ax86.CaseStudies.Bully.Steering.input_refinement' depends on axioms: [propext]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:99:0: 'Ax86.CaseStudies.Bully.Steering.exact_adjustment' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:100:0: 'Ax86.CaseStudies.Bully.Steering.refinement' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:101:0: 'Ax86.CaseStudies.Bully.Steering.backward_adjusted_amplification' depends on axioms: [propext, Quot.sound]
+ℹ [33/54] Replayed Ax86.CaseStudies.Bully.SteeringBranch
+info: ././././Ax86/CaseStudies/Bully/SteeringBranch.lean:61:0: 'Ax86.CaseStudies.Bully.Steering.select_correctness' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringBranch.lean:62:0: 'Ax86.CaseStudies.Bully.Steering.select_sign_correctness' depends on axioms: [propext, Quot.sound]
+ℹ [35/54] Replayed Ax86.CaseStudies.Bully.SteeringDecoding
+info: ././././Ax86/CaseStudies/Bully/SteeringDecoding.lean:53:0: 'Ax86.CaseStudies.Bully.Steering.verified_block_decoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringDecoding.lean:54:0: 'Ax86.X87.fromInt32_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [38/54] Replayed Ax86.Refinement.FloatingPoint.Rounding
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:85:0: 'Ax86.X87.quantize_nearest_bound' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:86:0: 'Ax86.X87.add_error' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:145:0: 'Ax86.X87.single_nearest_refinement' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+ℹ [39/54] Replayed Ax86.CaseStudies.Bully.SteeringGeneral
+info: ././././Ax86/CaseStudies/Bully/SteeringGeneral.lean:202:0: 'Ax86.CaseStudies.Bully.Steering.steering_store_refinement' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringGeneral.lean:203:0: 'Ax86.CaseStudies.Bully.Steering.steering_execution_general' depends on axioms: [propext, Quot.sound]
+ℹ [40/54] Replayed Ax86.Refinement.FloatingPoint.Normal
+info: ././././Ax86/Refinement/FloatingPoint/Normal.lean:72:0: 'Ax86.X87.extended_normal' depends on axioms: [propext, Quot.sound]
+ℹ [41/54] Replayed Ax86.CaseStudies.Bully.SteeringDomain
+info: ././././Ax86/CaseStudies/Bully/SteeringDomain.lean:64:0: 'Ax86.CaseStudies.Bully.Steering.TailData.execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [42/54] Replayed Ax86.CaseStudies.Bully.SteeringJoin
+info: ././././Ax86/CaseStudies/Bully/SteeringJoin.lean:102:0: 'Ax86.CaseStudies.Bully.Steering.TailData.joined_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [43/54] Replayed Ax86.CaseStudies.Bully.Coefficient
+info: ././././Ax86/CaseStudies/Bully/Coefficient.lean:76:0: 'Ax86.CaseStudies.Bully.Steering.Coefficient.multiply' depends on axioms: [propext, Quot.sound]
+ℹ [46/54] Replayed Ax86.CaseStudies.Bully.Velocity
+info: ././././Ax86/CaseStudies/Bully/Velocity.lean:142:0: 'Ax86.CaseStudies.Bully.Velocity.linear_impulse_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [48/54] Replayed Ax86.CaseStudies.Bully.Damping
+info: ././././Ax86/CaseStudies/Bully/Damping.lean:117:0: 'Ax86.CaseStudies.Bully.Velocity.velocity_damping_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [49/54] Replayed Ax86.Verification.X87.Division
+info: ././././Ax86/Verification/X87/Division.lean:41:0: 'Ax86.X87.divideQ_grid' depends on axioms: [propext, Quot.sound]
+ℹ [50/54] Built Ax86.CaseStudies.Bully.Reciprocal
+info: ././././Ax86/CaseStudies/Bully/Reciprocal.lean:56:0: 'Ax86.CaseStudies.Bully.Velocity.reciprocal_tick' depends on axioms: [propext, Quot.sound]
+✔ [51/54] Built Ax86
+✔ [53/54] Built Ax86Tests
+Build completed successfully.
+2697 differential cases passed
+3504 x87 cases passed
+672 steering x87 cases passed
+8 Lean byte ranges match fixture (173 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
+6 Lean byte ranges match fixture (245 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
+ℹ [32/54] Replayed Ax86.CaseStudies.Bully.SteeringRefinement
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:95:0: 'Ax86.X87.normal64_exact' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:96:0: 'Ax86.FPEncoding.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:97:0: 'Ax86.CaseStudies.Bully.Steering.steering_machine_correctness' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:98:0: 'Ax86.CaseStudies.Bully.Steering.input_refinement' depends on axioms: [propext]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:99:0: 'Ax86.CaseStudies.Bully.Steering.exact_adjustment' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:100:0: 'Ax86.CaseStudies.Bully.Steering.refinement' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringRefinement.lean:101:0: 'Ax86.CaseStudies.Bully.Steering.backward_adjusted_amplification' depends on axioms: [propext, Quot.sound]
+ℹ [33/54] Replayed Ax86.CaseStudies.Bully.SteeringBranch
+info: ././././Ax86/CaseStudies/Bully/SteeringBranch.lean:61:0: 'Ax86.CaseStudies.Bully.Steering.select_correctness' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringBranch.lean:62:0: 'Ax86.CaseStudies.Bully.Steering.select_sign_correctness' depends on axioms: [propext, Quot.sound]
+ℹ [35/54] Replayed Ax86.CaseStudies.Bully.SteeringDecoding
+info: ././././Ax86/CaseStudies/Bully/SteeringDecoding.lean:53:0: 'Ax86.CaseStudies.Bully.Steering.verified_block_decoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringDecoding.lean:54:0: 'Ax86.X87.fromInt32_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [38/54] Replayed Ax86.Refinement.FloatingPoint.Rounding
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:85:0: 'Ax86.X87.quantize_nearest_bound' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:86:0: 'Ax86.X87.add_error' depends on axioms: [propext, Quot.sound]
+info: ././././Ax86/Refinement/FloatingPoint/Rounding.lean:145:0: 'Ax86.X87.single_nearest_refinement' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+ℹ [39/54] Replayed Ax86.CaseStudies.Bully.SteeringGeneral
+info: ././././Ax86/CaseStudies/Bully/SteeringGeneral.lean:202:0: 'Ax86.CaseStudies.Bully.Steering.steering_store_refinement' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Ax86/CaseStudies/Bully/SteeringGeneral.lean:203:0: 'Ax86.CaseStudies.Bully.Steering.steering_execution_general' depends on axioms: [propext, Quot.sound]
+ℹ [40/54] Replayed Ax86.Refinement.FloatingPoint.Normal
+info: ././././Ax86/Refinement/FloatingPoint/Normal.lean:72:0: 'Ax86.X87.extended_normal' depends on axioms: [propext, Quot.sound]
+ℹ [41/54] Replayed Ax86.CaseStudies.Bully.SteeringDomain
+info: ././././Ax86/CaseStudies/Bully/SteeringDomain.lean:64:0: 'Ax86.CaseStudies.Bully.Steering.TailData.execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [42/54] Replayed Ax86.CaseStudies.Bully.SteeringJoin
+info: ././././Ax86/CaseStudies/Bully/SteeringJoin.lean:102:0: 'Ax86.CaseStudies.Bully.Steering.TailData.joined_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [43/54] Replayed Ax86.CaseStudies.Bully.Coefficient
+info: ././././Ax86/CaseStudies/Bully/Coefficient.lean:76:0: 'Ax86.CaseStudies.Bully.Steering.Coefficient.multiply' depends on axioms: [propext, Quot.sound]
+ℹ [46/54] Replayed Ax86.CaseStudies.Bully.Velocity
+info: ././././Ax86/CaseStudies/Bully/Velocity.lean:142:0: 'Ax86.CaseStudies.Bully.Velocity.linear_impulse_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [48/54] Replayed Ax86.CaseStudies.Bully.Damping
+info: ././././Ax86/CaseStudies/Bully/Damping.lean:117:0: 'Ax86.CaseStudies.Bully.Velocity.velocity_damping_execution' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [49/54] Replayed Ax86.Verification.X87.Division
+info: ././././Ax86/Verification/X87/Division.lean:41:0: 'Ax86.X87.divideQ_grid' depends on axioms: [propext, Quot.sound]
+ℹ [50/54] Replayed Ax86.CaseStudies.Bully.Reciprocal
+info: ././././Ax86/CaseStudies/Bully/Reciprocal.lean:56:0: 'Ax86.CaseStudies.Bully.Velocity.reciprocal_tick' depends on axioms: [propext, Quot.sound]
+Build completed successfully.
+info: ax86Physics: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/11] Built LinearImpulse
+✔ [3/11] Built Numerical
+ℹ [4/11] Built SteeringAmplification
+info: ././././SteeringAmplification.lean:113:0: 'Bully.Physics.Steering.adjusted_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SteeringAmplification.lean:114:0: 'Bully.Physics.Steering.sign_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SteeringAmplification.lean:115:0: 'Bully.Physics.Steering.bully_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SteeringAmplification.lean:116:0: 'Bully.Physics.Steering.clipped_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SteeringAmplification.lean:117:0: 'Bully.Physics.Steering.saturation_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [5/11] Built Division
+info: ././././Division.lean:43:0: 'Ax86.X87.quotient_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Division.lean:68:0: 'Ax86.CaseStudies.Bully.Velocity.reciprocal_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7/11] Built Bridge
+info: ././././Bridge.lean:80:0: 'Ax86.CaseStudies.Bully.Steering.TailData.machine_bound' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Bridge.lean:81:0: 'Ax86.CaseStudies.Bully.Steering.TailData.paired_projection' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+ℹ [8/11] Built Velocity
+info: ././././Velocity.lean:161:0: 'Ax86.CaseStudies.Bully.Velocity.impulse_squared' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Velocity.lean:162:0: 'Ax86.CaseStudies.Bully.Velocity.damping_contraction' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Velocity.lean:163:0: 'Ax86.X87.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Velocity.lean:206:0: 'Ax86.CaseStudies.Bully.Velocity.impulse_upper' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+info: ././././Velocity.lean:207:0: 'Ax86.CaseStudies.Bully.Velocity.repeated_updates' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [10/11] Built Amplification
+info: ././././Amplification.lean:66:0: 'Ax86.CaseStudies.Bully.Steering.Coefficient.effective_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Amplification.lean:77:0: 'Ax86.CaseStudies.Bully.Steering.TailData.joined_bound' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+Build completed successfully.
+VERIFIED

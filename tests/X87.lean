@@ -7,7 +7,7 @@ def main : IO Unit := do
     let line ← input.getLine
     if line.isEmpty then break
     let [cw,a,b,op] := line.trim.splitOn " " | throw (IO.userError "bad vector")
-    let bytes : List Word8 := [0xd9,0x03,0xd9,0x40,4,0xd8,BitVec.ofNat 8 op.toNat!,0xd9,0x58,4]
+    let bytes : List Word8 := [0xd9,0x03,0xd9,0x40,4,(if op.toNat! > 255 then 0xde else 0xd8),BitVec.ofNat 8 op.toNat!,0xd9,0x58,4]
     let s : State := { State.initial with
       regs := fun r => if r = Reg32.eax then 0x1000 else 0x1008
       fpu := { control := BitVec.ofNat 16 cw.toNat! }

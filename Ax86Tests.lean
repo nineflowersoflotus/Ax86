@@ -229,7 +229,7 @@ example : (match tick (ProgramTests.start [0xd9,0xc9]) with
   | .error (.fpUnsupported .empty) => true | _ => false) = true := by decide
 example : (match tick (ProgramTests.start [0xd9,0x44,0x24]) with
   | .error (.fetch 3) => true | _ => false) = true := by decide
-example : (match decodePacket [0xd8,0xf1] with
+example : (match decodePacket [0xd9,0xf1] with
   | .error (.unsupported _) => true | _ => false) = true := by decide
 example : tagWord {} = 65535 := by decide
 example : tagWord (Scale.initial 0x37f).fpu = 65532 := by decide
@@ -356,3 +356,50 @@ example : (match tick {State.initial with
     flags := {State.initial.flags with pf := none}} with
   | .error (.undefinedCondition 10) => true | _ => false) = true := by decide
 end UpdateSix
+
+namespace VelocityRegression
+open Ax86.CaseStudies.Bully.Velocity Ax86.CaseStudies.Bully.Steering Ax86.X87
+def putWord (m : Memory) (a w : Word32) :=
+  overlay m a ((List.range 4).map fun i => BitVec.ofNat 8 (w.toNat / 256^i))
+def fixture (pc : Address) (bs : List Word8) (mass : Word32 := 0x40000000) : State :=
+  let m := overlay (fun _ => some 0) pc bs
+  let m := putWord (putWord (putWord m 0x1124 0x3f800000) 0x1128 0x40000000) 0x112c 0x40800000
+  let m := putWord (putWord (putWord m 0x20c0 0x40000000) 0x20c4 0xc0800000) 0x20c8 0x40000000
+  let m := putWord (putWord (putWord m 0x1158 mass) 0x2010 0x3f000000) 0x2004 0x3f000000
+  {State.initial with eip := pc, memory := m, regs := fun r =>
+    if r == .esi then 0x1000 else if r == .esp then 0x2000 else 0x1124}
+
+def check (n : Nat) (s : State) (ip x y z : Word32) : Bool :=
+  match runFuel n s with
+  | .error _ => false
+  | .ok t => t.eip == ip && t.memory.read32 0x1124 == some x &&
+      t.memory.read32 0x1128 == some y && t.memory.read32 0x112c == some z &&
+      t.fpu.status.top == 0 && t.fpu.st 0 == none && t.regs .esp == 0x2000
+example : check 22 (fixture 0x46a7e9 impulse) 0x46a850 0x40000000 0 0x40a00000 := by native_decide
+example : check 11 (fixture 0x614fc1 (inlineScale.drop 29)) 0x614fdd
+    0x3f000000 0x3f800000 0x40000000 := by native_decide
+example : check 11 (fixture 0x88a482 (shared.drop 2)) 0x88a49e
+    0x3f000000 0x3f800000 0x40000000 := by native_decide
+example : (match runFuel 3 (fixture 0x46a7e9 impulse 0) with
+  | .error (.fpUnsupported .zeroDivisor) => true | _ => false) = true := by native_decide
+end VelocityRegression
+
+namespace DivisionRegression
+open Ax86.X87
+def pair (a b : Extended) : Stack :=
+  { slots := fun i => if i = 0 then some a else if i = 1 then some b else none }
+def one : Extended := ⟨false,16383,0x8000000000000000⟩
+def zero : Extended := ⟨false,0,0⟩
+example : (match divide (pair zero zero) 1 false false with
+  | .error .invalidDivision => true | _ => false) = true := by decide
+example : (match divide (pair one ⟨false,0,1⟩) 1 false false with
+  | .error .denormal => true | _ => false) = true := by decide
+example : (match divide (pair one ⟨false,32767,0x8000000000000000⟩) 1 false false with
+  | .error .special => true | _ => false) = true := by decide
+example : (match divide (pair ⟨false,32766,0x8000000000000000⟩ ⟨false,1,0x8000000000000000⟩) 1 false false with
+  | .error .overflow => true | _ => false) = true := by native_decide
+example : (match divide (pair ⟨false,1,0x8000000000000000⟩ ⟨false,32766,0x8000000000000000⟩) 1 false false with
+  | .error .tiny => true | _ => false) = true := by native_decide
+example : (match divide (pair ⟨true,0,0⟩ one) 1 false false with
+  | .ok t => t.st 0 == some ⟨true,0,0⟩ | _ => false) = true := by native_decide
+end DivisionRegression
