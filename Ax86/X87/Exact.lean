@@ -15,7 +15,7 @@ inductive Value where
   | unsupported
   deriving Repr, DecidableEq
 
-private def ieee (sign : Bool) (e f bias width : Nat) : Value :=
+def ieee (sign : Bool) (e f bias width : Nat) : Value :=
   if e == 2*bias+1 then
     if f == 0 then .infinity sign else .nan sign (f.testBit (width-1)) f
   else if e == 0 then .finite ⟨sign, f, 1 - (bias : Int) - width⟩
@@ -138,7 +138,8 @@ def asSingle (x : Dyadic) (q : Quantized) : Except Limit Word32 :=
   if q.significand == 0 then .ok sign
   else if x.exp + leading x.mant x.mant < -126 then .error .tiny
   else if q.unbiased > 127 then .error .overflow
-  else .ok (sign + BitVec.ofNat 32 ((q.unbiased+127).toNat * 2^23 + q.significand % 2^23))
+  else .ok (BitVec.ofBool x.neg ++ BitVec.ofNat 8 (q.unbiased+127).toNat ++
+    BitVec.ofNat 23 q.significand)
 
 end Ax86.X87
 
@@ -235,4 +236,61 @@ theorem fromInt32_exact (w : Word32) (hz : w.toInt ≠ 0) :
   rw [Nat.mod_eq_of_lt (show 16383+w.toInt.natAbs.log2 < 2^15 by omega),
     Nat.mod_eq_of_lt hm]
   exact ⟨hsign,rfl,rfl,hml,by omega⟩
+end Ax86.X87
+
+namespace Ax86.X87
+/-- Decode a successfully packed normal binary32 result. -/
+theorem asSingle_value (x : Dyadic) (q : Quantized) (w : Word32)
+    (h : asSingle x q = .ok w)
+    (hs : 2^23 ≤ q.significand) (ht : q.significand < 2^24)
+    (he : -126 ≤ q.unbiased) (hh : q.unbiased ≤ 127) :
+    binary32 w = .finite ⟨x.neg,q.significand,q.unbiased-23⟩ := by
+  unfold asSingle at h
+  have nz : q.significand ≠ 0 := by omega
+  simp only [beq_eq_false_iff_ne.mpr nz, Bool.false_eq_true, if_false] at h
+  split at h
+  · contradiction
+  split at h
+  · contradiction
+  cases h
+  have epos : 0 < (q.unbiased+127).toNat := by omega
+  have emax : (q.unbiased+127).toNat < 255 := by omega
+  have frac : q.significand % 2^23 = q.significand-2^23 := by omega
+  have hsBit (neg : Bool) (e : BitVec 8) (f : BitVec 23) :
+      (BitVec.ofBool neg ++ e ++ f).msb = neg ∧
+      (BitVec.ofBool neg ++ e ++ f).extractLsb' 23 8 = e ∧
+      (BitVec.ofBool neg ++ e ++ f).extractLsb' 0 23 = f := by
+    bv_decide
+  obtain ⟨sign,ex,fr⟩ := hsBit x.neg (BitVec.ofNat 8 (q.unbiased+127).toNat) (BitVec.ofNat 23 q.significand)
+  unfold binary32
+  rw [sign,ex,fr]
+  simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show (q.unbiased+127).toNat < 2^8 by omega)]
+  have ne255 : (q.unbiased+127).toNat ≠ 255 := by omega
+  have ne0 : (q.unbiased+127).toNat ≠ 0 := by omega
+  simp only [ieee, beq_eq_false_iff_ne.mpr ne255, beq_eq_false_iff_ne.mpr ne0,
+    Bool.false_eq_true, if_false, frac]
+  have hm : 2^23 + (q.significand-2^23) = q.significand := by omega
+  rw [hm]
+  have hex : ((q.unbiased+127).toNat : Int) - 127 - 23 = q.unbiased - 23 := by omega
+  change Value.finite ⟨x.neg,q.significand,((q.unbiased+127).toNat : Int)-127-23⟩ = _
+  rw [hex]
+
+/-- A successful, normalized extended-precision pack has the specified exponent
+    and exact scaled significand (the explicit integer bit is retained). -/
+theorem asExtended_fields (x : Dyadic) (q : Quantized) (p : Nat) (v : Extended)
+    (h : asExtended x q p = .ok v)
+    (hs : 0 < q.significand) (hlo : -16382 ≤ q.unbiased) (hhi : q.unbiased ≤ 16383)
+    (hm : q.significand * 2^(64-p) < 2^64) :
+    v.sign = x.neg ∧ (v.exponent.toNat : Int) = q.unbiased+16383 ∧
+    v.significand.toNat = q.significand * 2^(64-p) := by
+  unfold asExtended at h
+  simp only [beq_eq_false_iff_ne.mpr (by omega : q.significand ≠ 0), Bool.false_eq_true, if_false] at h
+  split at h
+  · contradiction
+  split at h
+  · contradiction
+  cases h
+  simp only [BitVec.toNat_ofInt, BitVec.toNat_ofNat]
+  rw [Int.emod_eq_of_lt (by omega) (by omega), Nat.mod_eq_of_lt hm]
+  exact ⟨trivial, by omega, rfl⟩
 end Ax86.X87

@@ -1,0 +1,10 @@
+name = "ax86Physics"
+defaultTargets = ["Amplification"]
+[[lean_lib]]
+name = "SteeringAmplification"
+[[lean_lib]]
+name = "Bridge"
+[[lean_lib]]
+name = "Numerical"
+[[lean_lib]]
+name = "Amplification"

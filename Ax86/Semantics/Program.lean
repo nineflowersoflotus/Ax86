@@ -125,3 +125,39 @@ theorem integer_preserves_fpu (d : Decoded) (s : State) :
   | unary op dst => cases op <;> rfl
   | _ => rfl
 end Ax86
+
+namespace Ax86
+/-- Independent byte prefix checks: each nonfinal prefix is truncated, and
+    the final prefix decodes the expected packet. -/
+inductive FetchCertificate : List Word8 → List Word8 → Packet → Prop where
+  | last {acc b p} (hd : decodePacket (acc ++ [b]) = .ok (p, [])) :
+      FetchCertificate acc [b] p
+  | more {acc b bs p} (hd : decodePacket (acc ++ [b]) = .error .truncated)
+      (rest : FetchCertificate (acc ++ [b]) bs p) : FetchCertificate acc (b::bs) p
+
+def BytesAt (m : Memory) (pc : Address) : List Word8 → Prop
+  | [] => True
+  | b :: bs => m pc = some b ∧ BytesAt m (pc+1) bs
+
+theorem FetchCertificate.gather_ok {acc bs p} (h : FetchCertificate acc bs p)
+    {m : Memory} {pc : Address} {n : Nat} (mem : BytesAt m pc bs)
+    (len : bs.length ≤ n) : gather m pc acc n = .ok p := by
+  induction h generalizing pc n with
+  | last hd =>
+    cases n with
+    | zero => simp at len
+    | succ n => simp only [gather, BytesAt] at *
+                simp only [mem.1, hd]
+  | more hd rest ih =>
+    cases n with
+    | zero => simp at len
+    | succ n =>
+      obtain ⟨hb,hm⟩ := mem
+      simp only [gather,hb,hd]
+      exact ih hm (by simp at len; omega)
+
+theorem FetchCertificate.fetch_ok {bs p} (h : FetchCertificate [] bs p)
+    {m : Memory} {pc : Address} (mem : BytesAt m pc bs)
+    (len : bs.length ≤ 15) : fetch m pc = .ok p :=
+  h.gather_ok mem len
+end Ax86

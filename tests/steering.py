@@ -13,6 +13,8 @@ rng = random.Random(0x613922)
 vectors = [(bits(x), bits(y), bits(f))
            for x in (0.25, -0.25, 0.5, -0.5)
            for y in (0.5, -0.5) for f in (0.5, 0.875)]
+vectors += [(bits(x),bits(y),bits(f)) for x in (1.0,-1.0)
+            for y in (2**-30,-2**-30) for f in (0.5,1.0-2**-24)]
 vectors += [(bits(rng.uniform(-1, 1)), bits(rng.uniform(-1, 1)), bits(rng.uniform(0, 0.95)))
             for _ in range(32)]
 rows = [f"{127+pc*256+rc*1024} {y>>31} {x} {y} {f}"

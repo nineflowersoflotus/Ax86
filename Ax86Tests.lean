@@ -295,3 +295,64 @@ example : (match tick (ProgramTests.start [0xdd,0xd9]) with
 example : (match tick (ProgramTests.start [0xdd,0x05,0,0,0x90,0]) with
   | .error (.data (.read 0x900000)) => true | _ => false) = true := by decide
 end SteeringInstructionTests
+
+namespace GeneralRoundingTests
+open X87
+-- Normal-store rounding: both tie parities, carry, both signs, and every RC.
+def packed (m : Nat) (neg : Bool) (rc : Rounding) : Except Limit Word32 :=
+  let d : Dyadic := ⟨neg,m,-24⟩
+  asSingle d (quantize d 24 rc)
+example : (packed 16777217 false .nearestEven).toOption = some 0x3f800000 := by decide
+example : (packed 16777219 false .nearestEven).toOption = some 0x3f800002 := by decide
+example : (packed 33554431 false .nearestEven).toOption = some 0x40000000 := by decide
+example : (packed 16777217 false .up).toOption = some 0x3f800001 := by decide
+example : (packed 16777217 true .down).toOption = some 0xbf800001 := by decide
+example : (packed 16777217 true .towardZero).toOption = some 0xbf800000 := by decide
+example : (packed 16777217 false .down).toOption = some 0x3f800000 := by decide
+end GeneralRoundingTests
+
+namespace SymbolicTailTests
+set_option maxRecDepth 20000
+set_option maxHeartbeats 10000000
+open X87 Ax86.CaseStudies.Bully.Steering
+def tailInput : State :=
+  { State.initial with
+    eip := joinPC
+    regs := fun r => if r = .esp then 0x200000 else 0xabcdef01
+    memory := overlay (overlay (overlay (overlay (fun _ => none) joinPC common)
+      0x200024 [0,0,0,0x3f]) 0x20007c [0,0,0x80,0x3e]) 0x200080 [0x5a]
+    fpu := { status := {top := 7}, slots := fun i =>
+      if i = 7 then some ⟨false,16383,0x8000000000000000⟩
+      else if i = 0 then some ⟨true,16383,0x8000000000000000⟩ else none } }
+-- TOP wraps from 7 to 0, the next live register becomes ST(0),
+-- and the adjacent byte beyond the 4-byte store is untouched.
+example : (match runFuel 4 tailInput with
+  | .ok t => t.eip == exitPC && t.regs.read .esp == 0x200010 &&
+      t.regs.read .eax == 0xabcdef01 && t.fpu.status.top == 0 &&
+      t.fpu.st 0 == some ⟨true,16383,0x8000000000000000⟩ &&
+      t.fpu.st 7 == none && t.memory.read32 0x20007c == some 0x3f400000 &&
+      t.memory 0x200080 == some 0x5a
+  | .error _ => false) = true := by decide
+end SymbolicTailTests
+
+namespace UpdateSix
+open Ax86.X87 Ax86.CaseStudies.Bully.Steering
+set_option maxRecDepth 16000
+set_option maxHeartbeats 6000000
+def sample : TailData := TailData.fromWords false 0x3f000000 0x3e800000 64
+  ⟨by decide,by decide⟩ ⟨by decide,by decide⟩
+example : sample.Domain := by
+  constructor
+  · constructor <;> native_decide
+  · constructor <;> native_decide
+  · constructor <;> native_decide
+  · native_decide
+  · native_decide
+example : (finite (loaded32 0xbf800000)).toOption = some ⟨true,2^63,-63⟩ := by native_decide
+example : ¬ Normal32 0x00000001 := fun h => (by decide : ¬ 0 < ((0x00000001 : Word32).extractLsb' 23 8).toNat) h.lo
+example : (match tick {State.initial with
+    eip := 0x6138e9
+    memory := overlay (fun _ => none) 0x6138e9 [0x7a,0x63]
+    flags := {State.initial.flags with pf := none}} with
+  | .error (.undefinedCondition 10) => true | _ => false) = true := by decide
+end UpdateSix
