@@ -11,11 +11,11 @@ fi
 mathlib=$(cd "$mathlib" && pwd)
 cmp "$root/lean-toolchain" lean-toolchain
 cmp lean-toolchain "$mathlib/lean-toolchain"
-if [[ ! -f "$mathlib/.lake/build/lib/lean/Mathlib/Tactic.olean" ]]; then
-  (cd "$mathlib" && lake exe cache get Mathlib/Tactic.lean Mathlib/Analysis/SpecialFunctions/Pow/Real.lean)
+if [[ ! -f "$mathlib/.lake/build/lib/lean/Mathlib/Tactic.olean" || ! -f "$mathlib/.lake/build/lib/lean/Mathlib/Analysis/SpecialFunctions/Trigonometric/Inverse.olean" ]]; then
+  (cd "$mathlib" && lake exe cache get Mathlib/Tactic.lean Mathlib/Analysis/SpecialFunctions/Pow/Real.lean Mathlib/Analysis/SpecialFunctions/Trigonometric/Inverse.lean)
 fi
 # Lake isolates LEAN_PATH. Link compiled namespaces in this package's private
-# build directory and always rebuild the four local modules against them.
+# build directory and always rebuild the local modules against them.
 lake clean
 dest=.lake/build/lib/lean
 mkdir -p "$dest"

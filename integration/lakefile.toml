@@ -1,5 +1,5 @@
 name = "ax86Physics"
-defaultTargets = ["Amplification", "Velocity", "Division"]
+defaultTargets = ["Amplification", "Velocity", "Division", "ImpulseError", "PowerError"]
 [[lean_lib]]
 name = "SteeringAmplification"
 [[lean_lib]]
@@ -14,3 +14,15 @@ name = "LinearImpulse"
 name = "Velocity"
 [[lean_lib]]
 name = "Division"
+[[lean_lib]]
+name = "PeriodicSteering"
+[[lean_lib]]
+name = "ContactGeometry"
+[[lean_lib]]
+name = "ContactImpulse"
+[[lean_lib]]
+name = "ZigzagAcceleration"
+[[lean_lib]]
+name = "ImpulseError"
+[[lean_lib]]
+name = "PowerError"

@@ -403,3 +403,109 @@ example : (match divide (pair ⟨false,1,0x8000000000000000⟩ ⟨false,32766,0x
 example : (match divide (pair ⟨true,0,0⟩ one) 1 false false with
   | .ok t => t.st 0 == some ⟨true,0,0⟩ | _ => false) = true := by native_decide
 end DivisionRegression
+
+namespace VelocityRegression
+open Ax86.CaseStudies.Bully.Velocity Ax86.CaseStudies.Bully.Steering Ax86.X87
+
+-- A non-dyadic reciprocal. The final X result differs by one binary32
+-- ulp from rounding 1 + 2/3 directly.
+def thirds : State :=
+  {fixture 0x46a7e9 impulse 0x40400000 with fpu := {control := 0x027f}}
+example : (match runFuel 19 thirds with
+  | .ok t => t.eip == 0x46a840 && t.memory.read32 0x2010 == some 0x3eaaaaab &&
+    t.memory.read32 0x2004 == some 0x3f2aaaab && t.memory.read32 0x2008 == some 0xbfaaaaab &&
+    t.memory.read32 0x200c == some 0x3f2aaaab && t.memory.read32 0x1124 == some 0x3fd55556 &&
+    t.memory.read32 0x1128 == some 0x3f2aaaaa && t.memory.read32 0x112c == some 0x40800000
+  | _ => false) = true := by native_decide
+
+def helperTest : State :=
+  let s := fixture 0x88a480 shared
+  {s.setReg .eax 0xdeadbeef with memory := putWord s.memory 0x2000 0x12345678}
+example : (match runFuel 13 helperTest with
+  | .ok t => t.eip == 0x12345678 && t.regs .eax == 0x1124 && t.regs .esp == 0x2008 &&
+    t.memory.read32 0x1124 == some 0x3f000000 && t.memory.read32 0x1128 == some 0x3f800000 &&
+    t.memory.read32 0x112c == some 0x40000000 && t.fpu.status.top == 0
+  | _ => false) = true := by native_decide
+
+def checkCall (b : Bool) : Bool :=
+  let s := fixture (Power.pc b) (Power.code b)
+  let m := overlay s.memory (Power.literal b) (if b then baseInline else baseShared)
+  match runFuel 3 {s with memory := putWord m 0xc1a9a4 0x3e800000} with
+  | .ok t => t.eip == 0x85cb70 && t.memory.read32 0x1ffc == some (Power.pc b+17) &&
+    t.fpu.st 0 == some (loaded32 0x3e800000) && t.fpu.st 1 == some (Power.coeff b)
+  | _ => false
+example : checkCall true && checkCall false := by native_decide
+example : (match runFuel 12 {fixture 0x614fb5 (inlineScale.drop 17) with
+    fpu := { slots := fun i => if i = 0 then some (loaded32 0x3e800000) else none }} with
+  | .ok t => t.eip == 0x614fd7 && t.memory.read32 0x2010 == some 0x3e800000 &&
+      t.memory.read32 0x1124 == some 0x3e800000 && t.memory.read32 0x1128 == some 0x3f000000
+  | _ => false) = true := by native_decide
+end VelocityRegression
+
+namespace VelocityRegression
+open Ax86.CaseStudies.Bully.Velocity Ax86.X87
+
+-- Instantiate the symbolic preconditions, independently of runFuel.
+private def scratchWrite (m : Memory) (a w : Word32) :=
+  (m.write32 a w).getD m
+private theorem mapped {m : Memory} {a w : Word32}
+    (h : (m.write32 a w).isSome = true) : m.write32 a w = some (scratchWrite m a w) := by
+  unfold scratchWrite
+  cases e : m.write32 a w <;> simp [e] at h ⊢
+
+private theorem packed {r : Except Limit Word32} {w : Word32} (h : r.toOption = some w) :
+    r = .ok w := by cases r <;> simp [Except.toOption] at h ⊢; exact h
+
+private def m0 := scratchWrite thirds.memory 0x2010 0x3eaaaaab
+private def m1 := scratchWrite m0 0x2004 0x3f2aaaab
+private def m2 := scratchWrite m1 0x2008 0xbfaaaaab
+private def m3 := scratchWrite m2 0x200c 0x3f2aaaab
+
+private theorem fetched {m : Memory} {pc : Address} {bs : List Word8}
+    (h : (List.range bs.length).all (fun i => m (pc+BitVec.ofNat 32 i) == bs[i]?) = true) :
+    BytesAt m pc bs := by
+  induction bs generalizing pc with
+  | nil => trivial
+  | cons b bs ih =>
+    simp only [List.all_eq_true,List.mem_range,beq_iff_eq] at h
+    constructor
+    · simpa using h 0 (by simp)
+    · apply ih
+      simp only [List.all_eq_true,List.mem_range,beq_iff_eq]
+      intro i hi
+      rw [BitVec.add_assoc, BitVec.add_comm 1]
+      simpa [BitVec.ofNat_add] using h (i+1) (by simp [hi])
+
+private theorem protectedBytes {m : Memory} {pc a : Address} {bs : List Word8}
+    (h : BytesAt m pc bs)
+    (sep : ∀ i : Fin bs.length, Memory.Away32 a (pc+BitVec.ofNat 32 i.val)) :
+    CodeAt m pc bs a := ⟨h,fun i hi => sep ⟨i,hi⟩⟩
+
+set_option maxRecDepth 6000
+set_option maxHeartbeats 3000000
+macro "checkRange" : tactic =>
+  `(tactic| repeat' first | apply Range.mk | apply ExtendedRange.mk | apply SingleRange.mk | apply Normal32.mk | apply Product.mk | apply packed | native_decide)
+
+private theorem validEntry : Entry thirds 0x40400000 53 := by
+  exact ⟨rfl,⟨⟨rfl,rfl⟩,rfl,rfl⟩,rfl,rfl,⟨by decide,by decide⟩,by native_decide,
+    fetched (by native_decide),fetched (by native_decide)⟩
+
+private theorem validInputs : Inputs thirds (decoded32 0x40400000) 53
+    0x40000000 0xc0800000 0x40000000 0x3eaaaaab 0x3f2aaaab 0xbfaaaaab 0x3f2aaaab
+    m0 m1 m2 m3 := by
+  constructor
+  all_goals first | exact fetched (by native_decide) | exact mapped (by native_decide) | checkRange
+
+private theorem validFinish : Finish thirds m3 0x3f800000 0x40000000 0x3f2aaaab 0xbfaaaaab 53 := by
+  constructor
+  all_goals first
+    | exact fetched (by native_decide)
+    | exact protectedBytes (fetched (by native_decide)) (by unfold Memory.Away32; native_decide)
+    | (unfold Separate Memory.Away32; native_decide)
+    | checkRange
+
+example : ∃ t, runFuel 19 thirds = .ok t ∧ t.eip = 0x46a840 := by
+  obtain ⟨_,r,i,_⟩ := prepared validEntry validInputs validFinish
+  obtain ⟨t,rt,post,_⟩ := linear_impulse_execution i
+  exact ⟨t,joinRun (n := 13) (m := 6) r rt,post.ip⟩
+end VelocityRegression

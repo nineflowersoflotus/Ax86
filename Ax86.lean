@@ -23,3 +23,6 @@ import Ax86.CaseStudies.Bully.Coefficient
 import Ax86.CaseStudies.Bully.Damping
 import Ax86.Verification.X87.Division
 import Ax86.CaseStudies.Bully.Reciprocal
+import Ax86.CaseStudies.Bully.ImpulseChain
+import Ax86.CaseStudies.Bully.SharedScale
+import Ax86.CaseStudies.Bully.Power
