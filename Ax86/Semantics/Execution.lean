@@ -42,6 +42,7 @@ def execute (d : Decoded) (s : State) : State :=
     | .alu op dst src => evalALU op dst src s
     | .unary op dst => evalUnary op dst s
     | .movByte dst v => { s with regs := s.regs.write8 dst v }
+    | .testByteImm dst v => { s with flags := byteLogicFlags (s.regs.read8 dst &&& v) }
     | .xorByte dst src =>
       let z := s.regs.read8 dst ^^^ s.regs.read8 src
       { s with regs := s.regs.write8 dst z, flags := byteLogicFlags z }
@@ -58,4 +59,12 @@ theorem run_append (a b : List Decoded) (s : State) :
   induction a generalizing s with
   | nil => rfl
   | cons d ds ih => simp [run, ih]
+end Ax86
+
+namespace Ax86
+theorem testByteImm_spec (s : State) (r : Reg8) (v : Word8) (n : Nat) :
+    let t := execute ⟨.testByteImm r v,n⟩ s
+    t.regs = s.regs ∧ t.memory = s.memory ∧ t.fpu = s.fpu ∧
+    t.flags = byteLogicFlags (s.regs.read8 r &&& v) ∧
+    t.eip = s.eip + BitVec.ofNat 32 n := ⟨rfl,rfl,rfl,rfl,rfl⟩
 end Ax86

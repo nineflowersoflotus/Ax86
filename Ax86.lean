@@ -8,3 +8,7 @@ import Ax86.Verification.Symbolic
 import Ax86.Examples.Virtual8283D0
 import Ax86.X87.Stack
 import Ax86.Examples.Scale
+import Ax86.CaseStudies.Bully.SteeringExecution
+import Ax86.CaseStudies.Bully.SteeringRefinement
+import Ax86.CaseStudies.Bully.SteeringBranch
+import Ax86.CaseStudies.Bully.SteeringDecoding

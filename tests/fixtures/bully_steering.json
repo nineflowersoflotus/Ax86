@@ -1,0 +1,46 @@
+{
+  "sha256": "457b595ae70e92031b04954de36525e52dd9ab5eb5f7364480ad2542e8a7d67b",
+  "image_base": 4194304,
+  "ranges": [
+    {
+      "name": "selectCode",
+      "va": 6371541,
+      "hex": "d9eed8d183c408dfe0ddd9d85c246cf6c405dfe07a63"
+    },
+    {
+      "name": "forward",
+      "va": 6371618,
+      "hex": "d9442424d9e8dee1dec9dc0d500d9000d95c2424d9442424d9e1d95c2424d9442424d95c2424db442420eb61"
+    },
+    {
+      "name": "backward",
+      "va": 6371717,
+      "hex": "d9442424d9e8dee1dec9dc0df8169300d95c2424d9442424d9e1d95c2424d9442424d95c2424db442420"
+    },
+    {
+      "name": "common",
+      "va": 6371759,
+      "hex": "d84c242483c410d844246cd95c246c"
+    },
+    {
+      "name": "forwardCoeff",
+      "va": 9440592,
+      "hex": "000000403333e33f"
+    },
+    {
+      "name": "backwardCoeff",
+      "va": 9639672,
+      "hex": "0000000000001a40"
+    },
+    {
+      "name": "signForward",
+      "va": 6371563,
+      "hex": "f6c441896c24107408c744241001000000"
+    },
+    {
+      "name": "signBackward",
+      "va": 6371662,
+      "hex": "f6c441896c24107408c744241001000000"
+    }
+  ]
+}

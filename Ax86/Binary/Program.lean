@@ -86,7 +86,10 @@ private def parseFP (op : Word8) : Parser32 Action := fun bs => do
       | 223, 4 => if b == 224 then pure (.saveSW none) else throw (.unsupported op)
       | 216, 2 => pure (.compareReg j false)
       | 216, 3 => pure (.compareReg j true)
+      | 221, 3 => pure (.storeRegPop j)
       | 217, 1 => pure (.exchange j)
+      | 217, 5 =>
+        if b == 232 || b == 238 then pure (.constant (b == 232)) else throw (.unsupported op)
       | 217, 4 =>
         if b == 224 || b == 225 then pure (.sign (b == 225)) else throw (.unsupported op)
       | 216, 0 => pure (.reg .add j false)
@@ -102,6 +105,12 @@ private def parseFP (op : Word8) : Parser32 Action := fun bs => do
   let (.mem a, tail) ← parseRM b rest | throw (.unsupported op)
   let i ← match op.toNat, m.reg with
     | 217, 0 => pure (X87.Instr.load a)
+    | 221, 0 => pure (.loadDouble a)
+    | 219, 0 => pure (.loadInt a)
+    | 220, 0 => pure (.memDouble .add a)
+    | 220, 1 => pure (.memDouble .mul a)
+    | 220, 4 => pure (.memDouble .sub a)
+    | 220, 5 => pure (.memDouble .subr a)
     | 217, 5 => pure (.loadCW a)
     | 217, 7 => pure (.saveCW a)
     | 221, 7 => pure (.saveSW (some a))
@@ -119,7 +128,7 @@ private def parseFP (op : Word8) : Parser32 Action := fun bs => do
 private def parseAction : Parser32 Action := fun bytes => do
   let (op, bs) ← byteP bytes
   let k := op.toNat
-  if k == 216 || k == 217 || k == 222 || k == 221 || k == 223 then return ← parseFP op bs
+  if k == 216 || k == 217 || k == 219 || k == 220 || k == 222 || k == 221 || k == 223 then return ← parseFP op bs
   if k == 0xc3 then return (.ret 0, bs)
   if k == 0xc2 then
     let (l, rest) ← byteP bs
@@ -129,6 +138,13 @@ private def parseAction : Parser32 Action := fun bytes => do
   if k == 0xe8 || k == 0xe9 || k == 0xeb then
     let (d, tail) ← if k == 0xeb then signedP bs else wordP bs
     return (if k == 0xe8 then .call d else .jump d, tail)
+  if k == 0xf6 then
+    let (b, rest) ← byteP bs
+    let m := decodeModRM b
+    if m.mode != 3 || m.reg != 0 then throw (.unsupported op)
+    let dst ← byteReg op m.rm
+    let (v, tail) ← byteP rest
+    return (regAction (.testByteImm dst v) 3, tail)
   if k == 0x30 || k == 0x32 then
     let (b, tail) ← byteP bs
     let m := decodeModRM b
@@ -156,6 +172,15 @@ private def parseAction : Parser32 Action := fun bytes => do
     let (v, tail) ← byteP bs
     let r ← byteReg op (k % 8)
     return (regAction (.movByte r v) 2, tail)
+  if k == 0xc7 then
+    let (b, rest) ← byteP bs
+    if (decodeModRM b).reg != 0 then throw (.unsupported op)
+    let (rm, left) ← parseRM b rest
+    let (v, tail) ← wordP left
+    let n := bytes.length - tail.length
+    match rm with
+    | .reg r => return (regAction (.movImm r v) n, tail)
+    | .mem a => return (.linear (.memory (.storeImm a v) n), tail)
   if k == 137 || k == 139 || k == 141 then
     let (b, rest) ← byteP bs
     let dst ← asReg op (decodeModRM b).reg
@@ -258,6 +283,16 @@ theorem sib_reassemble (b : Word8) :
 inductive Encoding : List Word8 → Packet → Prop where
   | nop : Encoding [0x90] ⟨.linear (.register ⟨.nop, 1⟩), 1⟩
   | ret : Encoding [0xc3] ⟨.ret 0, 1⟩
+  | movEBPESP (d : Word8) : Encoding [0x89,0x6c,0x24,d]
+      ⟨.linear (.memory (.store {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)} .ebp) 4),4⟩
+  | movImmESP (d a b c e : Word8) : Encoding [0xc7,0x44,0x24,d,a,b,c,e]
+      ⟨.linear (.memory (.storeImm {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)}
+        (littleEndian32 a b c e)) 8),8⟩
+  | addESPi8 (v : Word8) : Encoding [0x83,0xc4,v]
+      ⟨.linear (.register ⟨.alu .add .esp (.imm (BitVec.ofInt 32 (signedByte v))),3⟩),3⟩
+  | jp (d : Word8) : Encoding [0x7a,d] ⟨.branch 10 (BitVec.ofInt 32 (signedByte d)),2⟩
+  | testAH (v : Word8) : Encoding [0xf6,0xc4,v]
+      ⟨.linear (.register ⟨.testByteImm .ah v,3⟩),3⟩
   | xorAL : Encoding [0x32,0xc0] ⟨.linear (.register ⟨.xorByte .al .al, 2⟩), 2⟩
   | jmp (d) : Encoding [0xeb,d] ⟨.jump (BitVec.ofInt 32 (signedByte d)), 2⟩
   | jz (d) : Encoding [0x74,d] ⟨.branch 4 (BitVec.ofInt 32 (signedByte d)), 2⟩
@@ -276,12 +311,24 @@ theorem Encoding.decode {bs p} (h : Encoding bs p) (tail : List Word8) :
     change Except.ok (Packet.mk a (code.length + tail.length - tail.length), tail) = _
     rw [Nat.add_sub_cancel]
   cases h <;> try rw [disp8_bits]
-  all_goals apply aux <;> rfl
+  all_goals apply aux
+  all_goals try rfl
+  case movEBPESP d =>
+    change Except.ok (Action.linear (Operation.memory (MemoryInstruction.store _ .ebp) (([0x89,0x6c,0x24,d] ++ tail).length - tail.length)),tail) = _
+    have hlen : ([0x89,0x6c,0x24,d] ++ tail).length - tail.length = 4 := by simp; omega
+    rw [hlen]; rfl
+  case movImmESP d a b c e =>
+    change Except.ok (Action.linear (Operation.memory (MemoryInstruction.storeImm _ (littleEndian32 a b c e)) (([0xc7,0x44,0x24,d,a,b,c,e] ++ tail).length - tail.length)),tail) = _
+    have hlen : ([0xc7,0x44,0x24,d,a,b,c,e] ++ tail).length - tail.length = 8 := by simp; omega
+    rw [hlen]; rfl
 
 /-- Scope is specified only by the leading bytes, with arbitrary trailing data. -/
 inductive Covered : List Word8 → Prop where
   | nop (xs) : Covered (0x90 :: xs)
   | ret (xs) : Covered (0xc3 :: xs)
+  | addESPi8 (v xs) : Covered (0x83 :: 0xc4 :: v :: xs)
+  | jp (d xs) : Covered (0x7a :: d :: xs)
+  | testAH (v xs) : Covered (0xf6 :: 0xc4 :: v :: xs)
   | xorAL (xs) : Covered (0x32 :: 0xc0 :: xs)
   | jmp (d xs) : Covered (0xeb :: d :: xs)
   | jz (d xs) : Covered (0x74 :: d :: xs)
@@ -299,6 +346,9 @@ theorem decoder_sound {bs p tail} (scope : Covered bs)
   cases scope with
   | nop xs => exact aux _ xs _ .nop h
   | ret xs => exact aux _ xs _ .ret h
+  | addESPi8 v xs => exact aux _ xs _ (.addESPi8 v) h
+  | jp d xs => exact aux _ xs _ (.jp d) h
+  | testAH v xs => exact aux _ xs _ (.testAH v) h
   | xorAL xs => exact aux _ xs _ .xorAL h
   | jmp d xs => exact aux _ xs _ (.jmp d) h
   | jz d xs => exact aux _ xs _ (.jz d) h
@@ -314,6 +364,28 @@ inductive FPEncoding : List Word8 → Packet → Prop where
   | store (b) : FPEncoding [0xd9,0x58,b]
       ⟨.fp (.store {base := some .eax, displacement := BitVec.ofInt 32 (signedByte b)} true),3⟩
   | mul : FPEncoding [0xd8,0xc9] ⟨.fp (.reg .mul 1 false),2⟩
+  | fstp1 : FPEncoding [0xdd,0xd9] ⟨.fp (.storeRegPop 1),2⟩
+  | loadESP (d : Word8) : FPEncoding [0xd9,0x44,0x24,d]
+      ⟨.fp (.load {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)}),4⟩
+  | storeESP (d : Word8) : FPEncoding [0xd9,0x5c,0x24,d]
+      ⟨.fp (.store {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)} true),4⟩
+  | mulESP (d : Word8) : FPEncoding [0xd8,0x4c,0x24,d]
+      ⟨.fp (.mem .mul {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)}),4⟩
+  | addESP (d : Word8) : FPEncoding [0xd8,0x44,0x24,d]
+      ⟨.fp (.mem .add {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)}),4⟩
+  | compESP (d : Word8) : FPEncoding [0xd8,0x5c,0x24,d]
+      ⟨.fp (.compareMem {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)} true),4⟩
+  | fcom1 : FPEncoding [0xd8,0xd1] ⟨.fp (.compareReg 1 false),2⟩
+  | fabs : FPEncoding [0xd9,0xe1] ⟨.fp (.sign true),2⟩
+  | fnstsw : FPEncoding [0xdf,0xe0] ⟨.fp (.saveSW none),2⟩
+  | fld1 : FPEncoding [0xd9,0xe8] ⟨.fp (.constant true),2⟩
+  | fldz : FPEncoding [0xd9,0xee] ⟨.fp (.constant false),2⟩
+  | fsubrp1 : FPEncoding [0xde,0xe1] ⟨.fp (.reg .subr 1 true),2⟩
+  | fmulp1 : FPEncoding [0xde,0xc9] ⟨.fp (.reg .mul 1 true),2⟩
+  | fmul64abs (a b c d : Word8) : FPEncoding [0xdc,0x0d,a,b,c,d]
+      ⟨.fp (.memDouble .mul {displacement := littleEndian32 a b c d}),6⟩
+  | fildESP (d : Word8) : FPEncoding [0xdb,0x44,0x24,d]
+      ⟨.fp (.loadInt {base := some .esp, displacement := BitVec.ofInt 32 (signedByte d)}),4⟩
 
 theorem FPEncoding.length_eq {xs p} (h : FPEncoding xs p) : p.length = xs.length := by
   cases h <;> rfl

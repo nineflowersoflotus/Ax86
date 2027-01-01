@@ -19,6 +19,7 @@ inductive Instruction where
   | alu (op : ALU) (dst : Reg32) (src : Source32)
   | unary (op : Unary32) (dst : Reg32)
   | movByte (dst : Reg8) (v : Word8)
+  | testByteImm (dst : Reg8) (value : Word8)
   | xorByte (dst src : Reg8)
   | extendByte (signed : Bool) (dst : Reg32) (src : Reg8)
   | nop

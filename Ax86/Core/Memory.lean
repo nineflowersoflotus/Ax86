@@ -51,3 +51,19 @@ theorem read32_write32 {m m' : Memory} {a : Address} {v : Word32}
     omega
   · contradiction
 end Ax86.Memory
+
+namespace Ax86.Memory
+/-- An eight-byte read, with the same modular addressing as read32. -/
+def read64 (m : Memory) (a : Address) : Option (BitVec 64) := do
+  let lo ← m.read32 a
+  let hi ← m.read32 (a+4)
+  return hi ++ lo
+
+theorem read64_words {m : Memory} {a : Address} {lo hi : Word32}
+    (hl : m.read32 a = some lo) (hh : m.read32 (a+4) = some hi) :
+    m.read64 a = some (hi ++ lo) := by
+  unfold read64
+  rw [hl]
+  rw [hh]
+  rfl
+end Ax86.Memory

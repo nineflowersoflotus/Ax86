@@ -85,9 +85,14 @@ def calculate (s : Stack) (op : MathOp) (i : Index) (rhs : Extended)
 
 inductive Instr where
   | load (a : EffectiveAddress)
+  | loadDouble (a : EffectiveAddress)
+  | loadInt (a : EffectiveAddress)
+  | constant (one : Bool)
+  | memDouble (op : MathOp) (a : EffectiveAddress)
   | store (a : EffectiveAddress) (pop : Bool)
   | mem (op : MathOp) (a : EffectiveAddress)
   | reg (op : MathOp) (i : Index) (pop : Bool)
+  | storeRegPop (i : Index)
   | dup (i : Index)
   | exchange (i : Index)
   | loadCW (a : EffectiveAddress)
@@ -112,6 +117,14 @@ def readSingle (s : State) (a : EffectiveAddress) : Except Failure Extended :=
     | .error .subnormal => .error (.unsupported .denormal)
     | .error _ => .error (.unsupported .special)
 
+def readDouble (s : State) (a : EffectiveAddress) : Except Failure Extended :=
+  match s.memory.read64 (a.eval s) with
+  | none => .error (.read (a.eval s))
+  | some bits => match widen64 bits with
+    | .ok v => .ok v
+    | .error .subnormal => .error (.unsupported .denormal)
+    | .error _ => .error (.unsupported .special)
+
 def Status.word (s : Status) : Option Word16 := do
   let c0 ← s.c0
   let c1 ← s.c1
@@ -123,7 +136,7 @@ def Status.word (s : Status) : Option Word16 := do
 def compareFinite (s : Stack) (rhs : Extended) (pop : Bool) : Except Limit Stack := do
   let a ← finite (← operand s 0)
   let b ← finite rhs
-  let e := min a.exp b.exp
+  let e := commonExponent a b
   let x := a.align e
   let y := b.align e
   let t := { s with status := { s.status with
@@ -144,6 +157,10 @@ def store16 (s : State) (a : Address) (w : Word16) : Except Failure State :=
 def applyReg (s : Stack) (i : Instr) : Except Limit Stack := do
   match i with
   | .compareReg j pop => compareFinite s (← operand s j) pop
+  | .storeRegPop j =>
+    let a ← operand s 0
+    let _ ← finite a
+    return dropTop (← finish (s.put j a) false false)
   | .dup j => (push s (← operand s j)).mapError (fun _ => .full)
   | .exchange j =>
     let a ← operand s 0
@@ -194,6 +211,22 @@ def executeFP (s : State) (i : Instr) : Except Failure State := do
   | .load a =>
     let x ← readSingle s a
     let t ← (push f x).mapError (fun _ => Failure.unsupported .full)
+    return { s with fpu := t }
+  | .loadDouble a =>
+    let x ← readDouble s a
+    let t ← (push f x).mapError (fun _ => Failure.unsupported .full)
+    return { s with fpu := t }
+  | .loadInt a =>
+    let some bits := s.memory.read32 (a.eval s) | throw (.read (a.eval s))
+    let t ← (push f (fromInt32 bits)).mapError (fun _ => Failure.unsupported .full)
+    return { s with fpu := t }
+  | .constant one =>
+    let x : Extended := if one then ⟨false,16383,0x8000000000000000⟩ else ⟨false,0,0⟩
+    let t ← (push f x).mapError (fun _ => Failure.unsupported .full)
+    return { s with fpu := t }
+  | .memDouble op a =>
+    let x ← readDouble s a
+    let t ← (calculate f op 0 x false).mapError Failure.unsupported
     return { s with fpu := t }
   | .mem op a =>
     let x ← readSingle s a

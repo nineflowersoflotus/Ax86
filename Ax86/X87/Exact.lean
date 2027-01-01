@@ -44,11 +44,16 @@ def Dyadic.mul (a b : Dyadic) : Dyadic :=
   ⟨a.neg != b.neg, a.mant * b.mant, a.exp + b.exp⟩
 
 def Dyadic.align (a : Dyadic) (base : Int) : Int :=
+  if a.mant == 0 then 0 else
   let n := Int.ofNat (a.mant * 2^(a.exp - base).toNat)
   if a.neg then -n else n
 
+/-- Ignore the arbitrary exponent of zero when aligning a pair. -/
+def commonExponent (a b : Dyadic) : Int :=
+  if a.mant == 0 then b.exp else if b.mant == 0 then a.exp else min a.exp b.exp
+
 def Dyadic.add (a b : Dyadic) (rc : Rounding) : Dyadic :=
-  let e := min a.exp b.exp
+  let e := commonExponent a b
   let z := a.align e + b.align e
   let sign := if z == 0 then (if a.neg == b.neg then a.neg else rc == .down)
               else decide (z < 0)
@@ -151,4 +156,83 @@ theorem nearest_grid (n d : Nat) (pos : 0 < d) (neg : Bool) :
 theorem compose_error (x y z : Int) (a b : Nat)
     (h₁ : (x-y).natAbs ≤ a) (h₂ : (y-z).natAbs ≤ b) : (x-z).natAbs ≤ a+b := by
   omega
+end Ax86.X87
+
+namespace Ax86.X87
+/-- Binary64 normal values widen exactly, independently of PC and RC. -/
+def normal64 (sign : Bool) (e : BitVec 11) (f : BitVec 52) : Extended :=
+  ⟨sign, BitVec.ofNat 15 (e.toNat + 15360),
+    BitVec.ofNat 64 ((2^52 + f.toNat) * 2^11)⟩
+
+def widen64 (w : BitVec 64) : Except Unsupported Extended :=
+  let e := w.extractLsb' 52 11
+  let f := w.extractLsb' 0 52
+  if e == 2047 then .error .special
+  else if e == 0 then
+    if f == 0 then .ok ⟨w.msb,0,0⟩ else .error .subnormal
+  else .ok (normal64 w.msb e f)
+
+theorem normal64_exact (sign : Bool) (e : BitVec 11) (f : BitVec 52)
+    (lo : 0 < e.toNat) (hi : e.toNat < 2047) :
+    let x := normal64 sign e f
+    x.sign = sign ∧ (x.exponent.toNat : Int) - 16383 = (e.toNat : Int) - 1023 ∧
+    x.significand.toNat = (2^52 + f.toNat) * 2^11 ∧
+    0 < x.exponent.toNat ∧ x.exponent.toNat < 32767 := by
+  simp only [normal64, BitVec.toNat_ofNat]
+  have := f.isLt
+  rw [Nat.mod_eq_of_lt (show e.toNat + 15360 < 2^15 by omega),
+    Nat.mod_eq_of_lt (show (2^52 + f.toNat) * 2^11 < 2^64 by omega)]
+  exact ⟨trivial, by omega, rfl, by omega, by omega⟩
+
+/-- Signed m32int to extended: all 32-bit integers fit exactly. No PC rounding. -/
+def fromInt32 (w : Word32) : Extended :=
+  let n := w.toInt.natAbs
+  if n == 0 then ⟨false,0,0⟩ else
+  let k := leading n n
+  ⟨w.msb, BitVec.ofNat 15 (16383+k), BitVec.ofNat 64 (n * 2^(63-k))⟩
+end Ax86.X87
+
+namespace Ax86.X87
+/-- Exact integer widening in normalized components. The significand equals
+    |w| shifted by 63-k and the unbiased exponent equals k, hence its value
+    is w (rather than a PC-dependent approximation). -/
+theorem fromInt32_exact (w : Word32) (hz : w.toInt ≠ 0) :
+    let k := w.toInt.natAbs.log2
+    let x := fromInt32 w
+    x.sign = decide (w.toInt < 0) ∧
+    x.exponent.toNat = 16383+k ∧
+    x.significand.toNat = w.toInt.natAbs * 2^(63-k) ∧
+    2^63 ≤ x.significand.toNat ∧ k ≤ 31 := by
+  have hn : w.toInt.natAbs ≠ 0 := mt Int.natAbs_eq_zero.mp hz
+  have nlt : w.toInt.natAbs < 2^32 := by
+    rw [BitVec.toInt_eq_toNat_cond]
+    have hw := w.isLt
+    split <;> omega
+  have hk : w.toInt.natAbs.log2 < 32 := (Nat.log2_lt hn).2 nlt
+  have hhi : w.toInt.natAbs < 2^(w.toInt.natAbs.log2+1) :=
+    (Nat.log2_lt hn).1 (Nat.lt_succ_self _)
+  have hlo : 2^w.toInt.natAbs.log2 ≤ w.toInt.natAbs := by
+    apply Nat.le_of_not_gt
+    intro h
+    exact (Nat.lt_irrefl _) ((Nat.log2_lt hn).2 h)
+  have he : w.toInt.natAbs.log2+1 + (63-w.toInt.natAbs.log2) = 64 := by omega
+  have hm : w.toInt.natAbs * 2^(63-w.toInt.natAbs.log2) < 2^64 := by
+    calc
+      _ < 2^(w.toInt.natAbs.log2+1) * 2^(63-w.toInt.natAbs.log2) :=
+        Nat.mul_lt_mul_of_pos_right hhi (Nat.pow_pos (by decide))
+      _ = _ := by rw [← Nat.pow_add, he]
+  have hml : 2^63 ≤ w.toInt.natAbs * 2^(63-w.toInt.natAbs.log2) := by
+    calc
+      _ = 2^w.toInt.natAbs.log2 * 2^(63-w.toInt.natAbs.log2) := by
+        rw [← Nat.pow_add, show w.toInt.natAbs.log2 + (63-w.toInt.natAbs.log2) = 63 by omega]
+      _ ≤ _ := Nat.mul_le_mul_right _ hlo
+  have hsign : w.msb = decide (w.toInt < 0) := by
+    rw [BitVec.msb_eq_decide, BitVec.toInt_eq_toNat_cond]
+    have := w.isLt
+    split <;> simp <;> omega
+  simp only [fromInt32, beq_eq_false_iff_ne.mpr hn, Bool.false_eq_true, if_false,
+    leading_eq _ _ (Nat.le_refl _), BitVec.toNat_ofNat]
+  rw [Nat.mod_eq_of_lt (show 16383+w.toInt.natAbs.log2 < 2^15 by omega),
+    Nat.mod_eq_of_lt hm]
+  exact ⟨hsign,rfl,rfl,hml,by omega⟩
 end Ax86.X87

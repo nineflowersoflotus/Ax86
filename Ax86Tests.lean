@@ -268,3 +268,30 @@ example : (match runFuel 2 (ProgramTests.start [0xd9,0x3c,0x24,0xd9,0x2c,0x24]) 
 example : IntegratedFP.fpCheck [0xd9,0xc0,0xd8,0xd9] 2 (fun f =>
     f.status.c3 == some true && f.status.top == 0) := by decide
 end FPWordTests
+
+namespace SteeringInstructionTests
+open X87
+example : (fromInt32 0x80000000).value = .finite ⟨true,2^63,-32⟩ := by decide
+example : fromInt32 0 = ⟨false,0,0⟩ := by decide
+example : fromInt32 0xffffffff = ⟨true,16383,0x8000000000000000⟩ := by decide
+example : (match widen64 0x8000000000000000 with
+  | .ok x => x = ⟨true,0,0⟩ | _ => False) := by rfl
+example : (match widen64 1 with
+  | .error .subnormal => true | _ => false) = true := by decide
+example : (match widen64 0x7ff8000000000000 with
+  | .error .special => true | _ => false) = true := by decide
+example : (match decodePacket [0xdc,0x0d,0,0,0] with
+  | .error .truncated => true | _ => false) = true := by decide
+example : (match decodePacket [0xd9,0xe9] with
+  | .error (.unsupported _) => true | _ => false) = true := by decide
+example : (match decodePacket [0xf6,0xcc,5] with
+  | .error (.unsupported _) => true | _ => false) = true := by decide
+example : (match decodePacket [0xc7,0x44,0x24,0x10,1,0,0] with
+  | .error .truncated => true | _ => false) = true := by decide
+example : (match decodePacket [0xc7,0x4c,0x24,0x10,1,0,0,0] with
+  | .error (.unsupported _) => true | _ => false) = true := by decide
+example : (match tick (ProgramTests.start [0xdd,0xd9]) with
+  | .error (.fpUnsupported .empty) => true | _ => false) = true := by decide
+example : (match tick (ProgramTests.start [0xdd,0x05,0,0,0x90,0]) with
+  | .error (.data (.read 0x900000)) => true | _ => false) = true := by decide
+end SteeringInstructionTests

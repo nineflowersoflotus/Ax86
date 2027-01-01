@@ -53,3 +53,8 @@ jobs:
 
       - name: Compare rounding, stack and status with native x87
         run: python3 tests/x87.py
+
+      - name: Check Bully steering fixture and native x87 differential results
+        run: |
+          python3 tests/bully_bytes.py
+          python3 tests/steering.py
