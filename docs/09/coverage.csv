@@ -1,0 +1,59 @@
+mnemonic,forms,operand_or_displacement_bits,decoder,execution,related_theorem_and_scope,symbolic,test_evidence,limitations
+MOV,B8+r id; C7 /0; 89 /r; 8B /r,32,subset,subset,Conditional.binary_correct (89 11); Fill.binary_correct (89 14 91),read/write IR for memory; dispatch for registers,Unicorn SIB and complete routines,no segment or moffs forms
+MOV,B0+r ib,8,subset,subset,read8_write8 (register only),dispatch,Unicorn,
+MOVZX,0F B6/BE register source,8,subset,subset,read8_write8 (register only),dispatch,Unicorn,to 32 only
+MOVSX,0F B6/BE register source,8,subset,subset,read8_write8 (register only),dispatch,Unicorn,to 32 only
+LEA,8D /r,32,subset,subset,CallPair.plus_two; sib_disp8,dispatch,Unicorn,memory addressing only
+ADD,01/03 register; 81/83 register; 05,32,subset,subset,Symbolic.advance_sound (reg-reg),dispatch,Unicorn reg and 83,no memory ALU
+OR,09/0B register; 81/83 register,32,subset,subset,no family theorem,dispatch,Unicorn reg and 83,no memory ALU
+AND,21/23 register; 81/83 register,32,subset,subset,no family theorem,dispatch,Unicorn reg and 83,no memory ALU
+SUB,29/2B register; 81/83 register; 2D,32,subset,subset,no family theorem,dispatch,Unicorn reg and 83,no memory ALU
+XOR,31/33 register; 81/83 register,32,subset,subset,no family theorem,dispatch,Unicorn reg and 83,no memory ALU
+CMP,39/3B register; 81/83 register; 3D,32,subset,subset,Symbolic.advance_sound (reg-reg),dispatch,Unicorn reg and 83,no memory ALU
+XOR,30/32 register,8,subset,subset,Encoding.xorAL (specific encoding),dispatch,Unicorn,
+TEST,85 register,32,subset,subset,VC.testSelf; Conditional.encoding; decoder_sound (85 D2),dispatch,Unicorn,AF undefined
+TEST,F6 /0 register,8,subset,subset,VC.testByte; SignFlow.sign_correct,dispatch,steering fixture,AF undefined
+INC,40+r; FF /0 register,32,subset,subset,CallPair.plus_two (40),dispatch,Unicorn 40+r,preserves CF
+DEC,48+r; FF /1 register,32,subset,subset,Fill.binary_correct (4A),dispatch,Unicorn 48+r,preserves CF
+NEG,F7 /3 and /2 register,32,subset,subset,no family theorem,dispatch,Unicorn,
+NOT,F7 /3 and /2 register,32,subset,subset,no family theorem,dispatch,Unicorn,
+PUSH,50+r; 58+r,32,subset,subset,no family theorem,dispatch,Unicorn,register only
+POP,50+r; 58+r,32,subset,subset,no family theorem,dispatch,Unicorn,register only
+LEAVE,C9,32,subset,subset,no family theorem,dispatch,Unicorn,flat stack
+JMP,EB cb; E9 cd,8/32,subset,subset,Fill.binary_correct (EB F6),dispatch,whole fill,direct only
+Jcc,70+cc cb; 0F 80+cc cd,8/32,subset,subset,VC.branch; condition_refines,guard and jumpIf,Unicorn,unknown consulted flag can block fast mode
+CALL,E8 cd,32,subset,subset,VC.call; CallPair.plus_two,dispatch,Unicorn,automatic CFG stops at calls
+RET,C3; C2 iw,32,subset,subset,VC.ret; ret_frame; shared_execution,popReturn,Unicorn,near only
+NOP,90,32,subset,subset,Encoding.nop,dispatch,Lean regression,
+FLD,D9 /0; DD /0; D9 C0+i,32/64/80,subset,subset,X87.loadStep; Power.firstLoad; dupStep,dispatch,steering/native x87 subsets,finite subset
+FLD1,D9 E8/EE,80,subset,subset,Velocity.start; Steering.select_correctness,dispatch,steering,
+FLDZ,D9 E8/EE,80,subset,subset,Velocity.start; Steering.select_correctness,dispatch,steering,
+FILD,DB /0,32,subset,subset,Steering.TailData.load_join,dispatch,steering,
+FST,"D9 /2,/3; DD D8+i (pop only)",32/80,subset,subset,X87.store_transfer; X87.storePop,dispatch,x87,no m64 stores
+FSTP,"D9 /2,/3; DD D8+i (pop only)",32/80,subset,subset,X87.store_transfer; X87.storePop,dispatch,x87,no m64 stores
+FXCH,D9 C8+i,80,subset,subset,X87.exchangeStep (i=1),dispatch,shared fixture,
+FABS,D9 E1/E0,80,subset,subset,Steering.steering_machine_correctness (samples using FABS),dispatch,steering,finite
+FCHS,D9 E1/E0,80,subset,subset,Steering.steering_machine_correctness (samples using FABS),dispatch,steering,finite
+FADD,D8/DC /0 memory; D8 register group 0,32/64/80,subset,subset,X87.calculate_top; X87.two_rounds under range guards,dispatch,native x87 register subset,finite; excludes tiny and overflow
+FMUL,D8/DC /1 memory; D8 register group 1,32/64/80,subset,subset,X87.calculate_top; X87.two_rounds under range guards,dispatch,native x87 register subset,finite; excludes tiny and overflow
+FSUB,D8/DC /4 memory; D8 register group 4,32/64/80,subset,subset,X87.calculate_top; X87.two_rounds under range guards,dispatch,native x87 register subset,finite; excludes tiny and overflow
+FSUBR,D8/DC /5 memory; D8 register group 5,32/64/80,subset,subset,X87.calculate_top; X87.two_rounds under range guards,dispatch,native x87 register subset,finite; excludes tiny and overflow
+FADDP,"DE register groups 0,1,5,4",80,subset,subset,X87.mulPop (specific form),dispatch,steering subset,finite
+FMULP,"DE register groups 0,1,5,4",80,subset,subset,X87.mulPop (specific form),dispatch,steering subset,finite
+FSUBP,"DE register groups 0,1,5,4",80,subset,subset,X87.mulPop (specific form),dispatch,steering subset,finite
+FSUBRP,"DE register groups 0,1,5,4",80,subset,subset,X87.mulPop (specific form),dispatch,steering subset,finite
+FDIV,"D8/DE register groups 6,7",80,subset,subset,Velocity.reciprocal_state (DE F1),dispatch,native x87,no memory division or zero divisors
+FDIVR,"D8/DE register groups 6,7",80,subset,subset,Velocity.reciprocal_state (DE F1),dispatch,native x87,no memory division or zero divisors
+FDIVP,"D8/DE register groups 6,7",80,subset,subset,Velocity.reciprocal_state (DE F1),dispatch,native x87,no memory division or zero divisors
+FDIVRP,"D8/DE register groups 6,7",80,subset,subset,Velocity.reciprocal_state (DE F1),dispatch,native x87,no memory division or zero divisors
+FCOM,"D8 groups 2,3",32/80,subset,subset,Steering.select_correctness (block),dispatch,steering,finite only
+FCOMP,"D8 groups 2,3",32/80,subset,subset,Steering.select_correctness (block),dispatch,steering,finite only
+FNSTSW,DF E0; DD /7,16,subset,subset,Steering.select_correctness (AX),dispatch,steering,undefined condition bits may block
+FLDCW,"D9 /5,/7",16,subset,subset,no family theorem,dispatch,not tracked,control word subset
+FNSTCW,"D9 /5,/7",16,subset,subset,no family theorem,dispatch,not tracked,control word subset
+XCHG,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented
+SHL,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented
+SHR,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented
+SAR,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented
+FSQRT,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented
+SSE,outside subset,-,no,no,no family theorem,none,not tracked,unimplemented

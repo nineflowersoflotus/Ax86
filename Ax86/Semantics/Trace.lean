@@ -6,12 +6,14 @@ inductive Exit where
   | stopped
   | exhausted
   | unsupported (opcode : Word8)
+  | unsupportedFP (reason : X87.Limit)
   | unresolved (cc : BitVec 4)
   | fault (cause : Fault)
   deriving Repr
 
 def classify : Fault → Exit
   | .decode (.unsupported op) => .unsupported op
+  | .fpUnsupported why => .unsupportedFP why
   | .undefinedCondition cc => .unresolved cc
   | e => .fault e
 

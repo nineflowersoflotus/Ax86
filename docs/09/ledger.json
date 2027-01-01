@@ -1,0 +1,383 @@
+{
+  "base": "891ba111a6d2aa9321da3af87cbe68eac79c67c8a85d7ff44ed2327cb4860db3",
+  "targets": [
+    {
+      "id": "A1",
+      "description": "Distinguish x87 unsupported outcomes in traces",
+      "dependencies": [],
+      "status": "TESTED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "TESTED",
+      "tests": [
+        "Ax86Tests.lean"
+      ],
+      "files": [
+        "Ax86/Semantics/Trace.lean"
+      ],
+      "remaining": "Full trap and exception transitions"
+    },
+    {
+      "id": "A2",
+      "description": "Two extra independent encoding rules and arbitrary trailing bytes",
+      "dependencies": [],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "Encoding.decode",
+        "decoder_sound",
+        "Examples.Conditional.encoding"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Binary/Program.lean"
+      ],
+      "remaining": "Extend coverage to all ModRM modes"
+    },
+    {
+      "id": "B1",
+      "description": "Typed expressions, substitution, concrete packet agreement and faults",
+      "dependencies": [],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "VC.lift_sound",
+        "VC.symbolic_step",
+        "VC.Expr.eval_subst"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "Ax86Tests.lean"
+      ],
+      "files": [
+        "Ax86/Verification/Expressions.lean"
+      ],
+      "remaining": "Normalization beyond constant select and explicit DAG sharing"
+    },
+    {
+      "id": "C1",
+      "description": "Byte overlap and modular memory frames",
+      "dependencies": [
+        "B1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "VC.Expr.overlap",
+        "VC.Frame.code",
+        "VC.Frame.read",
+        "VC.Frame.join"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "Ax86Tests.lean"
+      ],
+      "files": [
+        "Ax86/Verification/Expressions.lean",
+        "Ax86/Verification/Footprint.lean"
+      ],
+      "remaining": "Permissions only optional policy on writes"
+    },
+    {
+      "id": "D1",
+      "description": "Control-flow certificates for finite plans and arbitrary schedules",
+      "dependencies": [
+        "B1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "VC.coverage",
+        "VC.certified_run",
+        "VC.Total.schedule"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Verification/Certificate.lean"
+      ],
+      "remaining": "Automatic indirect targets and recursion"
+    },
+    {
+      "id": "E1",
+      "description": "Safe VCs, sequencing and total loop rule",
+      "dependencies": [
+        "B1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "VC.sound",
+        "VC.compose",
+        "VC.loop"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "Ax86Tests.lean",
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Verification/Flow.lean",
+        "Ax86/Verification/Rules.lean"
+      ],
+      "remaining": "Infer cutpoints and invariants"
+    },
+    {
+      "id": "F1",
+      "description": "Lean tactics and deterministic packet certificates",
+      "dependencies": [
+        "A2",
+        "E1"
+      ],
+      "status": "TESTED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "TESTED",
+      "tests": [
+        "Ax86Tests.lean"
+      ],
+      "files": [
+        "Ax86/Verification/Flow.lean",
+        "Ax86/Verification/Footprint.lean"
+      ],
+      "remaining": "Proof-producing external solver integration"
+    },
+    {
+      "id": "G1",
+      "description": "Raw, PE32 and ELF32 ET_EXEC file-backed mapping",
+      "dependencies": [],
+      "status": "TESTED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py",
+        "tests/bully_bytes.py"
+      ],
+      "files": [
+        "tools/ax86.py"
+      ],
+      "remaining": "External hashing and parsing, no relocation or imports"
+    },
+    {
+      "id": "H1",
+      "description": "Verified effect lifting and path summaries",
+      "dependencies": [
+        "B1",
+        "D1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "VC.Follows.summary_ok",
+        "VC.lift_sound"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Verification/Expressions.lean",
+        "Ax86/Verification/Certificate.lean"
+      ],
+      "remaining": "Many opcodes retain opaque concrete effects"
+    },
+    {
+      "id": "I1",
+      "description": "Preserve the previous x87 error results",
+      "dependencies": [
+        "A1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "all_products",
+        "raw_impulse",
+        "returned_damping"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/x87.py",
+        "tests/steering.py"
+      ],
+      "files": [
+        "integration/ImpulseError.lean",
+        "integration/PowerError.lean"
+      ],
+      "remaining": "Inherited conditional results. No new SSE or sqrt"
+    },
+    {
+      "id": "J1",
+      "description": "Measure generation and checking on fixed inputs",
+      "dependencies": [
+        "K1"
+      ],
+      "status": "TESTED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "TESTED",
+      "tests": [
+        "tools/bench.py"
+      ],
+      "files": [
+        "tools/bench.py"
+      ],
+      "remaining": "Path merging and large functions"
+    },
+    {
+      "id": "K1",
+      "description": "CLI from bytes to Lean-checked proof with user discharge",
+      "dependencies": [
+        "G1",
+        "D1",
+        "E1"
+      ],
+      "status": "TESTED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "tools/ax86.py",
+        "tools/Inspect.lean"
+      ],
+      "remaining": "Trusted specification source and compiler input"
+    },
+    {
+      "id": "C2",
+      "description": "Conditional store and return",
+      "dependencies": [
+        "A2",
+        "C1",
+        "E1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "Examples.Conditional.binary_correct"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Examples/Conditional.lean"
+      ],
+      "remaining": "Only compiled ABI and byte sequence"
+    },
+    {
+      "id": "D2",
+      "description": "Array contents, frame and decreasing-rank termination",
+      "dependencies": [
+        "C1",
+        "E1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "Examples.Fill.fill_correct"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Examples/Fill.lean"
+      ],
+      "remaining": "Manual invariant and separation"
+    },
+    {
+      "id": "D3",
+      "description": "Direct call composition and stack restoration",
+      "dependencies": [
+        "C1",
+        "E1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "Examples.CallPair.plus_two"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/engine.py"
+      ],
+      "files": [
+        "Ax86/Examples/CallPair.lean"
+      ],
+      "remaining": "Explicit internal contract"
+    },
+    {
+      "id": "E2",
+      "description": "Bully sign-word branch at both concrete locations",
+      "dependencies": [
+        "C1",
+        "E1"
+      ],
+      "status": "FORMALLY VERIFIED",
+      "implementation_status": "IMPLEMENTED",
+      "proof_status": "FORMALLY VERIFIED",
+      "theorems": [
+        "SignFlow.sign_correct"
+      ],
+      "test_status": "TESTED",
+      "tests": [
+        "tests/bully_bytes.py"
+      ],
+      "files": [
+        "Ax86/CaseStudies/Bully/SignFlow.lean"
+      ],
+      "remaining": "Derive the incoming status bits from all upstream paths"
+    },
+    {
+      "id": "I2",
+      "description": "Floating-point runtime and SSE",
+      "dependencies": [],
+      "status": "NOT STARTED",
+      "implementation_status": "NOT STARTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "NOT STARTED",
+      "tests": [],
+      "files": [],
+      "remaining": "Implement helper alternatives and rounding contracts"
+    },
+    {
+      "id": "F2",
+      "description": "Proof-checked SMT certificates",
+      "dependencies": [
+        "E1"
+      ],
+      "status": "NOT STARTED",
+      "implementation_status": "NOT STARTED",
+      "proof_status": "NOT STARTED",
+      "theorems": [],
+      "test_status": "NOT STARTED",
+      "tests": [],
+      "files": [],
+      "remaining": "Select proof format and reconstruct proofs"
+    }
+  ]
+}

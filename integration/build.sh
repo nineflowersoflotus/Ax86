@@ -16,8 +16,13 @@ if [[ ! -f "$mathlib/.lake/build/lib/lean/Mathlib/Tactic.olean" || ! -f "$mathli
 fi
 # Lake isolates LEAN_PATH. Link compiled namespaces in this package's private
 # build directory and always rebuild the local modules against them.
-lake clean
 dest=.lake/build/lib/lean
+# Detach dependency links first. A recursive Lake clean can otherwise
+# descend into linked namespaces and damage the upstream build.
+for item in "$dest"/*; do
+  if [[ -L "$item" ]]; then unlink "$item"; fi
+done
+lake clean
 mkdir -p "$dest"
 for dir in "$root/.lake/build/lib/lean" "$mathlib/.lake/build/lib/lean" "$mathlib"/.lake/packages/*/.lake/build/lib/lean; do
   [[ -d "$dir" ]] || continue

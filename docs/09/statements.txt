@@ -1,0 +1,181 @@
+Ax86.VC.lift_sound (p : Packet) (s : State) : Expr.eval s (lift p) = dispatch p s
+Ax86.VC.symbolic_step {s : State} {σ : Expr State} {t : State} (h : Models s σ t) {p : Packet}
+  (code : fetch t.memory t.eip = Except.ok p) : Expr.eval s (σ.subst (lift p)) = tick t
+Ax86.VC.Expr.overlap {s : State} {m : Expr Memory} {a v : Expr.BV 32} {n : Memory}
+  (h : Expr.eval s (m.store a v) = some n) (b : Expr.BV 32) :
+  Expr.eval s ((Expr.lit n).load b) =
+    (Expr.patched (Expr.eval s m) (Expr.eval s a) (Expr.eval s v)).read32 (Expr.eval s b)
+Ax86.VC.Frame.code {r : Region} {m n : Memory} {a : Address} {bs : List Word8} (h : Frame r m n)
+  (bytes : BytesAt m a bs) (sep : Outside r a bs.length) : BytesAt n a bs
+Ax86.VC.Frame.read {r : Region} {m n : Memory} {a : Address} (h : Frame r m n)
+  (sep : ∀ (p : Address), word a p → ¬r p) : n.read32 a = m.read32 a
+Ax86.VC.compose (a b : Plan) (Q : State → Prop) (s : State) : generate (a.append b) Q s ↔ generate a (generate b Q) s
+Ax86.VC.sound {p : Plan} {Q : State → Prop} {s : State} (h : generate p Q s) : Total Q s
+Ax86.VC.loop {I Q : State → Prop} (rank : State → Nat) (body : Plan)
+  (step : ∀ (s : State), I s → generate body (fun t => Q t ∨ I t ∧ rank t < rank s) s) (s : State) (hs : I s) :
+  Total Q s
+Ax86.VC.coverage {p : Plan} {Q : State → Prop} {s : State} (h : generate p Q s) (pick : Schedule) :
+  ∃ sites t, Follows p pick s sites t ∧ Q t
+Ax86.VC.certified_run {p : Plan} {Q : State → Prop} {s : State} (h : generate p Q s) :
+  ∃ sites t,
+    Follows p (fun x => none) s sites t ∧
+      Expr.eval s (summary (List.map Site.packet sites)) = Except.ok t ∧ runFuel sites.length s = Except.ok t ∧ Q t
+Ax86.VC.Total.schedule {Q : State → Prop} {s : State} (h : Total Q s) (pick : Nat → Option Choices) :
+  ∃ n t, replay pick n s = Except.ok t ∧ Q t
+Ax86.Examples.Conditional.encoding :
+  EncodedSequence Examples.Conditional.bytes
+    [Examples.Conditional.test.packet, Examples.Conditional.je.packet, Examples.Conditional.mov.packet,
+      Examples.Conditional.leaveSite.packet]
+Ax86.Examples.Conditional.binary_correct {s : State} {target : Address} (h : Examples.Conditional.Pre s target) :
+  ∃ n t, runFuel n s = Except.ok t ∧ Examples.Conditional.Post s target t
+structure Ax86.Examples.Conditional.Pre (s : State) (target : Address) : Prop
+number of parameters: 2
+fields:
+  Ax86.Examples.Conditional.Pre.entry : s.eip = 4096
+  Ax86.Examples.Conditional.Pre.image : BytesAt s.memory 4096 Examples.Conditional.bytes
+  Ax86.Examples.Conditional.Pre.stack : s.memory.read32 (Examples.Conditional.sp s) = some target
+  Ax86.Examples.Conditional.Pre.writable : Examples.Conditional.value s ≠ 0 →
+      ∃ old, s.memory.read32 (Examples.Conditional.ptr s) = some old
+  Ax86.Examples.Conditional.Pre.stackSep : Examples.Conditional.value s ≠ 0 →
+      ∀ (p : Address), word (Examples.Conditional.sp s) p → ¬word (Examples.Conditional.ptr s) p
+  Ax86.Examples.Conditional.Pre.codeSep : Examples.Conditional.value s ≠ 0 →
+      Memory.Away32 (Examples.Conditional.ptr s) 4102
+constructor:
+  Ax86.Examples.Conditional.Pre.mk {s : State} {target : Address} (entry : s.eip = 4096)
+    (image : BytesAt s.memory 4096 Examples.Conditional.bytes)
+    (stack : s.memory.read32 (Examples.Conditional.sp s) = some target)
+    (writable : Examples.Conditional.value s ≠ 0 → ∃ old, s.memory.read32 (Examples.Conditional.ptr s) = some old)
+    (stackSep :
+      Examples.Conditional.value s ≠ 0 →
+        ∀ (p : Address), word (Examples.Conditional.sp s) p → ¬word (Examples.Conditional.ptr s) p)
+    (codeSep : Examples.Conditional.value s ≠ 0 → Memory.Away32 (Examples.Conditional.ptr s) 4102) :
+    Examples.Conditional.Pre s target
+structure Ax86.Examples.Conditional.Post (s : State) (target : Address) (t : State) : Prop
+number of parameters: 3
+fields:
+  Ax86.Examples.Conditional.Post.returned : t.eip = target
+  Ax86.Examples.Conditional.Post.regs : t.regs = s.regs.write Reg32.esp (Examples.Conditional.sp s + 4)
+  Ax86.Examples.Conditional.Post.fp : t.fpu = s.fpu
+  Ax86.Examples.Conditional.Post.stack : t.memory.read32 (Examples.Conditional.sp s) = some target
+  Ax86.Examples.Conditional.Post.zero : Examples.Conditional.value s = 0 → t.memory = s.memory
+  Ax86.Examples.Conditional.Post.write : Examples.Conditional.value s ≠ 0 →
+      t.memory.read32 (Examples.Conditional.ptr s) = some (Examples.Conditional.value s)
+  Ax86.Examples.Conditional.Post.frame : Frame (word (Examples.Conditional.ptr s)) s.memory t.memory
+constructor:
+  Ax86.Examples.Conditional.Post.mk {s : State} {target : Address} {t : State} (returned : t.eip = target)
+    (regs : t.regs = s.regs.write Reg32.esp (Examples.Conditional.sp s + 4)) (fp : t.fpu = s.fpu)
+    (stack : t.memory.read32 (Examples.Conditional.sp s) = some target)
+    (zero : Examples.Conditional.value s = 0 → t.memory = s.memory)
+    (write :
+      Examples.Conditional.value s ≠ 0 →
+        t.memory.read32 (Examples.Conditional.ptr s) = some (Examples.Conditional.value s))
+    (frame : Frame (word (Examples.Conditional.ptr s)) s.memory t.memory) : Examples.Conditional.Post s target t
+Ax86.Examples.Fill.fill_correct {s : State} {target : Word32} (h : Examples.Fill.Pre s target) :
+  Total (Examples.Fill.Post s target) s
+structure Ax86.Examples.Fill.Pre (s : State) (target : Word32) : Prop
+number of parameters: 2
+fields:
+  Ax86.Examples.Fill.Pre.ip : s.eip = 4096
+  Ax86.Examples.Fill.Pre.image : BytesAt s.memory 4096 Examples.Fill.bytes
+  Ax86.Examples.Fill.Pre.stack : s.memory.read32 (Examples.Fill.sp s) = some target
+  Ax86.Examples.Fill.Pre.size : Examples.Fill.rank s < 2 ^ 30
+  Ax86.Examples.Fill.Pre.mapped : ∀ (i : Word32),
+      BitVec.toNat i < Examples.Fill.rank s → ∃ v, s.memory.read32 (Examples.Fill.cell s i) = some v
+  Ax86.Examples.Fill.Pre.sep : Outside (Examples.Fill.array s) 4096 11
+  Ax86.Examples.Fill.Pre.disjoint : ∀ (p : Address), word (Examples.Fill.sp s) p → ¬Examples.Fill.array s p
+constructor:
+  Ax86.Examples.Fill.Pre.mk {s : State} {target : Word32} (ip : s.eip = 4096)
+    (image : BytesAt s.memory 4096 Examples.Fill.bytes) (stack : s.memory.read32 (Examples.Fill.sp s) = some target)
+    (size : Examples.Fill.rank s < 2 ^ 30)
+    (mapped :
+      ∀ (i : Word32), BitVec.toNat i < Examples.Fill.rank s → ∃ v, s.memory.read32 (Examples.Fill.cell s i) = some v)
+    (sep : Outside (Examples.Fill.array s) 4096 11)
+    (disjoint : ∀ (p : Address), word (Examples.Fill.sp s) p → ¬Examples.Fill.array s p) : Examples.Fill.Pre s target
+structure Ax86.Examples.Fill.Post (s : State) (target : Word32) (t : State) : Prop
+number of parameters: 3
+fields:
+  Ax86.Examples.Fill.Post.returned : t.eip = target
+  Ax86.Examples.Fill.Post.empty : Examples.Fill.count t = 0
+  Ax86.Examples.Fill.Post.restored : Examples.Fill.sp t = Examples.Fill.sp s + 4
+  Ax86.Examples.Fill.Post.preserved : ∀ (r : Reg32), r ≠ Reg32.edx → r ≠ Reg32.esp → t.regs.read r = s.regs.read r
+  Ax86.Examples.Fill.Post.fp : t.fpu = s.fpu
+  Ax86.Examples.Fill.Post.result : ∀ (i : Word32),
+      BitVec.toNat i < Examples.Fill.rank s → t.memory.read32 (Examples.Fill.cell s i) = some i
+  Ax86.Examples.Fill.Post.frame : Frame (Examples.Fill.array s) s.memory t.memory
+constructor:
+  Ax86.Examples.Fill.Post.mk {s : State} {target : Word32} {t : State} (returned : t.eip = target)
+    (empty : Examples.Fill.count t = 0) (restored : Examples.Fill.sp t = Examples.Fill.sp s + 4)
+    (preserved : ∀ (r : Reg32), r ≠ Reg32.edx → r ≠ Reg32.esp → t.regs.read r = s.regs.read r) (fp : t.fpu = s.fpu)
+    (result : ∀ (i : Word32), BitVec.toNat i < Examples.Fill.rank s → t.memory.read32 (Examples.Fill.cell s i) = some i)
+    (frame : Frame (Examples.Fill.array s) s.memory t.memory) : Examples.Fill.Post s target t
+Ax86.Examples.CallPair.plus_two {s : State} {target : Word32} (h : Examples.CallPair.Pre s target) :
+  Total (Examples.CallPair.Post s target) s
+structure Ax86.Examples.CallPair.Pre (s : State) (target : Word32) : Prop
+number of parameters: 2
+fields:
+  Ax86.Examples.CallPair.Pre.ip : s.eip = 4100
+  Ax86.Examples.CallPair.Pre.image : BytesAt s.memory 4096 Examples.CallPair.bytes
+  Ax86.Examples.CallPair.Pre.stack : s.memory.read32 (Examples.CallPair.sp s) = some target
+  Ax86.Examples.CallPair.Pre.scratch : ∃ old, s.memory.read32 (Examples.CallPair.sp s - 4) = some old
+  Ax86.Examples.CallPair.Pre.sep : Outside (word (Examples.CallPair.sp s - 4)) 4096 11
+constructor:
+  Ax86.Examples.CallPair.Pre.mk {s : State} {target : Word32} (ip : s.eip = 4100)
+    (image : BytesAt s.memory 4096 Examples.CallPair.bytes)
+    (stack : s.memory.read32 (Examples.CallPair.sp s) = some target)
+    (scratch : ∃ old, s.memory.read32 (Examples.CallPair.sp s - 4) = some old)
+    (sep : Outside (word (Examples.CallPair.sp s - 4)) 4096 11) : Examples.CallPair.Pre s target
+structure Ax86.Examples.CallPair.Post (s : State) (target : Word32) (t : State) : Prop
+number of parameters: 3
+fields:
+  Ax86.Examples.CallPair.Post.ip : t.eip = target
+  Ax86.Examples.CallPair.Post.result : t.regs.read Reg32.eax = Examples.CallPair.arg s + 2
+  Ax86.Examples.CallPair.Post.abi : cdeclGPR s t
+  Ax86.Examples.CallPair.Post.fp : t.fpu = s.fpu
+  Ax86.Examples.CallPair.Post.frame : Frame (word (Examples.CallPair.sp s - 4)) s.memory t.memory
+constructor:
+  Ax86.Examples.CallPair.Post.mk {s : State} {target : Word32} {t : State} (ip : t.eip = target)
+    (result : t.regs.read Reg32.eax = Examples.CallPair.arg s + 2) (abi : cdeclGPR s t) (fp : t.fpu = s.fpu)
+    (frame : Frame (word (Examples.CallPair.sp s - 4)) s.memory t.memory) : Examples.CallPair.Post s target t
+Ax86.CaseStudies.Bully.SignFlow.sign_correct {b : Bool} {s : State} (h : CaseStudies.Bully.SignFlow.Pre b s) :
+  Total (CaseStudies.Bully.SignFlow.Post b s) s
+structure Ax86.CaseStudies.Bully.SignFlow.Pre (b : Bool) (s : State) : Prop
+number of parameters: 2
+fields:
+  Ax86.CaseStudies.Bully.SignFlow.Pre.ip : s.eip = CaseStudies.Bully.SignFlow.start b
+  Ax86.CaseStudies.Bully.SignFlow.Pre.image : BytesAt s.memory (CaseStudies.Bully.SignFlow.start b)
+      CaseStudies.Bully.Steering.signCode
+  Ax86.CaseStudies.Bully.SignFlow.Pre.mapped : ∃ old,
+      s.memory.read32 (CaseStudies.Bully.SignFlow.slot.eval s) = some old
+  Ax86.CaseStudies.Bully.SignFlow.Pre.sep : Outside (word (CaseStudies.Bully.SignFlow.slot.eval s))
+      (CaseStudies.Bully.SignFlow.start b + 7) 10
+constructor:
+  Ax86.CaseStudies.Bully.SignFlow.Pre.mk {b : Bool} {s : State} (ip : s.eip = CaseStudies.Bully.SignFlow.start b)
+    (image : BytesAt s.memory (CaseStudies.Bully.SignFlow.start b) CaseStudies.Bully.Steering.signCode)
+    (mapped : ∃ old, s.memory.read32 (CaseStudies.Bully.SignFlow.slot.eval s) = some old)
+    (sep : Outside (word (CaseStudies.Bully.SignFlow.slot.eval s)) (CaseStudies.Bully.SignFlow.start b + 7) 10) :
+    CaseStudies.Bully.SignFlow.Pre b s
+structure Ax86.CaseStudies.Bully.SignFlow.Post (b : Bool) (s t : State) : Prop
+number of parameters: 3
+fields:
+  Ax86.CaseStudies.Bully.SignFlow.Post.ip : t.eip = CaseStudies.Bully.SignFlow.start b + 17
+  Ax86.CaseStudies.Bully.SignFlow.Post.regs : t.regs = s.regs
+  Ax86.CaseStudies.Bully.SignFlow.Post.fp : t.fpu = s.fpu
+  Ax86.CaseStudies.Bully.SignFlow.Post.result : t.memory.read32 (CaseStudies.Bully.SignFlow.slot.eval s) =
+      some (if CaseStudies.Bully.SignFlow.zero s = true then s.regs.read Reg32.ebp else 1)
+  Ax86.CaseStudies.Bully.SignFlow.Post.frame : Frame (word (CaseStudies.Bully.SignFlow.slot.eval s)) s.memory t.memory
+constructor:
+  Ax86.CaseStudies.Bully.SignFlow.Post.mk {b : Bool} {s t : State}
+    (ip : t.eip = CaseStudies.Bully.SignFlow.start b + 17) (regs : t.regs = s.regs) (fp : t.fpu = s.fpu)
+    (result :
+      t.memory.read32 (CaseStudies.Bully.SignFlow.slot.eval s) =
+        some (if CaseStudies.Bully.SignFlow.zero s = true then s.regs.read Reg32.ebp else 1))
+    (frame : Frame (word (CaseStudies.Bully.SignFlow.slot.eval s)) s.memory t.memory) :
+    CaseStudies.Bully.SignFlow.Post b s t
+'Ax86.VC.symbolic_step' depends on axioms: [propext, Quot.sound]
+'Ax86.VC.certified_run' depends on axioms: [propext, Quot.sound]
+'Ax86.VC.Total.schedule' depends on axioms: [propext, Quot.sound]
+'Ax86.VC.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.Examples.Conditional.binary_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.Examples.Fill.binary_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.Examples.CallPair.plus_two' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Ax86.CaseStudies.Bully.SignFlow.sign_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

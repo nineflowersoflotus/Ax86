@@ -1,0 +1,79 @@
+{
+  "image": {
+    "sha256": "4a472d7e27339bf8f589c164b429fa27d96baae1677a478b6e369ee00b1d9fee",
+    "mode": "IA-32",
+    "format": "raw",
+    "base": 4096,
+    "entry": 4096,
+    "mappings": [
+      {
+        "va": 4096,
+        "offset": 0,
+        "size": 11,
+        "mem": 11,
+        "flags": "rx"
+      }
+    ]
+  },
+  "function": 4100,
+  "instructions": [
+    {
+      "pc": 4100,
+      "hex": "e8f7ffffff",
+      "edges": [
+        4096,
+        4105
+      ],
+      "length": 5,
+      "kind": "call",
+      "delta": 4294967287,
+      "action": "Ax86.Action.call 0xfffffff7#32"
+    },
+    {
+      "pc": 4096,
+      "hex": "8d4101",
+      "edges": [
+        4099
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000001#32 }"
+    },
+    {
+      "pc": 4099,
+      "hex": "c3",
+      "edges": [],
+      "length": 1,
+      "kind": "return",
+      "delta": 0,
+      "action": "Ax86.Action.ret 0x0000#16"
+    },
+    {
+      "pc": 4105,
+      "hex": "40",
+      "edges": [
+        4106
+      ],
+      "length": 1,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.unary (Ax86.Unary32.inc) (Ax86.Reg32.eax), length := 1 })"
+    },
+    {
+      "pc": 4106,
+      "hex": "c3",
+      "edges": [],
+      "length": 1,
+      "kind": "return",
+      "delta": 0,
+      "action": "Ax86.Action.ret 0x0000#16"
+    }
+  ],
+  "block_starts": [
+    4096,
+    4100,
+    4105
+  ],
+  "unresolved": []
+}

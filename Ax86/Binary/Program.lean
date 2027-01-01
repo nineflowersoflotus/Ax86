@@ -285,6 +285,14 @@ theorem sib_reassemble (b : Word8) :
 /-- Independent encoding grammar for a small, explicitly scoped subset.
     No rule mentions a parser. Length is fixed by the architectural form. -/
 inductive Encoding : List Word8 → Packet → Prop where
+  | decEDX : Encoding [0x4a] ⟨.linear (.register ⟨.unary .dec .edx,1⟩),1⟩
+  | incEAX : Encoding [0x40] ⟨.linear (.register ⟨.unary .inc .eax,1⟩),1⟩
+  | sibIndex : Encoding [0x89,0x14,0x91] ⟨.linear (.memory (.store {base := some .ecx,index := some .edx,scale := 2} .edx) 3),3⟩
+  | leaECX (d : Word8) : Encoding [0x8d,0x41,d] ⟨.lea .eax {base := some .ecx,displacement := BitVec.ofInt 32 (signedByte d)},3⟩
+  | nearCall (a b c d : Word8) : Encoding [0xe8,a,b,c,d] ⟨.call (littleEndian32 a b c d),5⟩
+  | divPop : Encoding [0xde,0xf1] ⟨.fp (.divReg 1 true true),2⟩
+  | testEDX : Encoding [0x85,0xd2] ⟨.linear (.register ⟨.alu .test .edx (.reg .edx),2⟩),2⟩
+  | storeEDX : Encoding [0x89,0x11] ⟨.linear (.memory (.store {base := some .ecx} .edx) 2),2⟩
   | nop : Encoding [0x90] ⟨.linear (.register ⟨.nop, 1⟩), 1⟩
   | ret : Encoding [0xc3] ⟨.ret 0, 1⟩
   | movEBPESP (d : Word8) : Encoding [0x89,0x6c,0x24,d]
@@ -317,6 +325,16 @@ theorem Encoding.decode {bs p} (h : Encoding bs p) (tail : List Word8) :
   cases h <;> try rw [disp8_bits]
   all_goals apply aux
   all_goals try rfl
+  case sibIndex =>
+    change Except.ok (Action.linear (Operation.memory (MemoryInstruction.store _ .edx)
+      (([0x89,0x14,0x91] ++ tail).length - tail.length)),tail) = _
+    rw [List.length_append,Nat.add_sub_cancel]
+    rfl
+  case storeEDX =>
+    change Except.ok (Action.linear (Operation.memory (MemoryInstruction.store _ .edx)
+      (([0x89,0x11] ++ tail).length - tail.length)),tail) = _
+    have hlen : ([0x89,0x11] ++ tail).length - tail.length = 2 := by simp; omega
+    rw [hlen]; rfl
   case movEBPESP d =>
     change Except.ok (Action.linear (Operation.memory (MemoryInstruction.store _ .ebp) (([0x89,0x6c,0x24,d] ++ tail).length - tail.length)),tail) = _
     have hlen : ([0x89,0x6c,0x24,d] ++ tail).length - tail.length = 4 := by simp; omega
@@ -328,6 +346,14 @@ theorem Encoding.decode {bs p} (h : Encoding bs p) (tail : List Word8) :
 
 /-- Scope is specified only by the leading bytes, with arbitrary trailing data. -/
 inductive Covered : List Word8 → Prop where
+  | decEDX (xs) : Covered (0x4a :: xs)
+  | incEAX (xs) : Covered (0x40 :: xs)
+  | sibIndex (xs) : Covered (0x89 :: 0x14 :: 0x91 :: xs)
+  | leaECX (d xs) : Covered (0x8d :: 0x41 :: d :: xs)
+  | nearCall (a b c d xs) : Covered (0xe8 :: a :: b :: c :: d :: xs)
+  | divPop (xs) : Covered (0xde :: 0xf1 :: xs)
+  | testEDX (xs) : Covered (0x85 :: 0xd2 :: xs)
+  | storeEDX (xs) : Covered (0x89 :: 0x11 :: xs)
   | nop (xs) : Covered (0x90 :: xs)
   | ret (xs) : Covered (0xc3 :: xs)
   | addESPi8 (v xs) : Covered (0x83 :: 0xc4 :: v :: xs)
@@ -348,6 +374,14 @@ theorem decoder_sound {bs p tail} (scope : Covered bs)
     cases hd
     exact ⟨_, rfl, he⟩
   cases scope with
+  | decEDX xs => exact aux _ xs _ (.decEDX) h
+  | incEAX xs => exact aux _ xs _ (.incEAX) h
+  | sibIndex xs => exact aux _ xs _ (.sibIndex) h
+  | leaECX d xs => exact aux _ xs _ (.leaECX d) h
+  | nearCall a b c d xs => exact aux _ xs _ (.nearCall a b c d) h
+  | divPop xs => exact aux _ xs _ (.divPop) h
+  | testEDX xs => exact aux _ xs _ .testEDX h
+  | storeEDX xs => exact aux _ xs _ .storeEDX h
   | nop xs => exact aux _ xs _ .nop h
   | ret xs => exact aux _ xs _ .ret h
   | addESPi8 v xs => exact aux _ xs _ (.addESPi8 v) h

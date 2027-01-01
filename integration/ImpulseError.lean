@@ -1,3 +1,4 @@
+import Ax86.CaseStudies.Bully.InverseFlow
 import Velocity
 import Division
 import ZigzagAcceleration
@@ -194,4 +195,27 @@ theorem all_products {s mass p a c d l j k z m0 m1 m2 m3}
     increment_bound entry.cfg.bounds inv h.y rk,increment_bound entry.cfg.bounds inv h.zed rz⟩
 #print axioms all_products
 end
+end Ax86.CaseStudies.Bully.Velocity
+
+namespace Ax86.CaseStudies.Bully.Velocity
+open X87 VC
+
+/-- The first two loads use ordinary execution. For every flag completion
+    schedule on the remaining three instructions the actual stored and
+    reloaded word satisfies the two-stage reciprocal rounding bound. -/
+theorem inverse_schedule_error {s mass p a c d l j k z m0 m1 m2 m3}
+    (e : Entry s mass p) (h : Inputs s (decoded32 mass) p a c d l j k z m0 m1 m2 m3)
+    (pick : Schedule) :
+    ∃ u t, runFuel 2 s = .ok u ∧ replay pick 3 u = .ok t ∧
+      t.eip = 0x46a7fb ∧ t.memory.read32 (scale.eval s) = some l ∧
+      t.fpu.st 0 = some (loaded32 l) ∧
+      |value32 l - 1 / value32 mass| ≤ invBudget (decoded32 mass) p := by
+  obtain ⟨g,run,ch⟩ := start e h
+  obtain ⟨t,rr,post⟩ := InverseFlow.scheduled ch pick
+  obtain ⟨w,pack,read,top⟩ := post.result
+  rw [h.pack] at pack
+  cases pack
+  exact ⟨_,t,run,rr,post.ip,read,top,inverse_error e h⟩
+
+#print axioms inverse_schedule_error
 end Ax86.CaseStudies.Bully.Velocity

@@ -36,7 +36,7 @@ jobs:
       - name: Reject proof placeholders
         shell: bash
         run: |
-          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean tests; then
+          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean tests tools integration --exclude-dir=.lake; then
             exit 1
           else
             status=$?
@@ -50,6 +50,7 @@ jobs:
           py="$RUNNER_TEMP/ax86-venv/bin/python"
           "$py" -m pip install --only-binary=:all: unicorn==2.1.4
           "$py" tests/differential.py
+          "$py" tests/engine.py
 
       - name: Compare rounding, stack and status with native x87
         run: python3 tests/x87.py

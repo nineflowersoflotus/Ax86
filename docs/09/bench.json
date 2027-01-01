@@ -1,0 +1,66 @@
+{
+  "save": {
+    "instructions": 4,
+    "blocks": 3,
+    "paths": 2,
+    "site_certificates": 4,
+    "functional_vcs": 1,
+    "source_bytes": 1625,
+    "generation_seconds": 0.2382,
+    "lean_check": {
+      "seconds": 0.4539,
+      "peak_kib": 445856
+    }
+  },
+  "nop_8_ret": {
+    "instructions": 9,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 9,
+    "functional_vcs": 0,
+    "source_bytes": 1237,
+    "generation_seconds": 0.222,
+    "lean_check": {
+      "seconds": 0.2785,
+      "peak_kib": 435104
+    }
+  },
+  "nop_32_ret": {
+    "instructions": 33,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 33,
+    "functional_vcs": 0,
+    "source_bytes": 3374,
+    "generation_seconds": 0.2349,
+    "lean_check": {
+      "seconds": 0.5856,
+      "peak_kib": 435348
+    }
+  },
+  "nop_128_ret": {
+    "instructions": 129,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 129,
+    "functional_vcs": 0,
+    "source_bytes": 11919,
+    "generation_seconds": 0.2556,
+    "lean_check": {
+      "seconds": 1.8885,
+      "peak_kib": 447812
+    }
+  },
+  "Fill_proof_check": {
+    "seconds": 0.8413,
+    "peak_kib": 479820
+  },
+  "Conditional_proof_check": {
+    "seconds": 0.577,
+    "peak_kib": 449772
+  },
+  "CallPair_proof_check": {
+    "seconds": 2.5443,
+    "peak_kib": 487484
+  }
+}

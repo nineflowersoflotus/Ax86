@@ -1,0 +1,187 @@
+{
+  "image": {
+    "sha256": "457b595ae70e92031b04954de36525e52dd9ab5eb5f7364480ad2542e8a7d67b",
+    "mode": "IA-32",
+    "format": "pe",
+    "base": 4194304,
+    "entry": 8785457,
+    "mappings": [
+      {
+        "va": 4198400,
+        "offset": 4096,
+        "size": 5220754,
+        "mem": 5220754,
+        "flags": "rx"
+      },
+      {
+        "va": 9420800,
+        "offset": 5226496,
+        "size": 818122,
+        "mem": 818122,
+        "flags": "r"
+      },
+      {
+        "va": 10240000,
+        "offset": 6045696,
+        "size": 2129920,
+        "mem": 24280312,
+        "flags": "rw"
+      },
+      {
+        "va": 34521088,
+        "offset": 8175616,
+        "size": 26412,
+        "mem": 26412,
+        "flags": "r"
+      }
+    ]
+  },
+  "function": 8955008,
+  "instructions": [
+    {
+      "pc": 8955008,
+      "hex": "8bc1",
+      "edges": [
+        8955010
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.movReg (Ax86.Reg32.eax) (Ax86.Reg32.ecx), length := 2 })"
+    },
+    {
+      "pc": 8955010,
+      "hex": "d900",
+      "edges": [
+        8955012
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.load { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000000#32 })"
+    },
+    {
+      "pc": 8955012,
+      "hex": "d9442404",
+      "edges": [
+        8955016
+      ],
+      "length": 4,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.load { base := some (Ax86.Reg32.esp), index := none, scale := 0x0#2, displacement := 0x00000004#32 })"
+    },
+    {
+      "pc": 8955016,
+      "hex": "d9c0",
+      "edges": [
+        8955018
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp (Ax86.X87.Instr.dup 0x0#3)"
+    },
+    {
+      "pc": 8955018,
+      "hex": "deca",
+      "edges": [
+        8955020
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp (Ax86.X87.Instr.reg (Ax86.X87.MathOp.mul) 0x2#3 true)"
+    },
+    {
+      "pc": 8955020,
+      "hex": "d9c9",
+      "edges": [
+        8955022
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp (Ax86.X87.Instr.exchange 0x1#3)"
+    },
+    {
+      "pc": 8955022,
+      "hex": "d918",
+      "edges": [
+        8955024
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.store\n    { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000000#32 }\n    true)"
+    },
+    {
+      "pc": 8955024,
+      "hex": "d94004",
+      "edges": [
+        8955027
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.load { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000004#32 })"
+    },
+    {
+      "pc": 8955027,
+      "hex": "d8c9",
+      "edges": [
+        8955029
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp (Ax86.X87.Instr.reg (Ax86.X87.MathOp.mul) 0x1#3 false)"
+    },
+    {
+      "pc": 8955029,
+      "hex": "d95804",
+      "edges": [
+        8955032
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.store\n    { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000004#32 }\n    true)"
+    },
+    {
+      "pc": 8955032,
+      "hex": "d84808",
+      "edges": [
+        8955035
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.mem\n    (Ax86.X87.MathOp.mul)\n    { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000008#32 })"
+    },
+    {
+      "pc": 8955035,
+      "hex": "d95808",
+      "edges": [
+        8955038
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.store\n    { base := some (Ax86.Reg32.eax), index := none, scale := 0x0#2, displacement := 0x00000008#32 }\n    true)"
+    },
+    {
+      "pc": 8955038,
+      "hex": "c20400",
+      "edges": [],
+      "length": 3,
+      "kind": "return",
+      "delta": 0,
+      "action": "Ax86.Action.ret 0x0004#16"
+    }
+  ],
+  "block_starts": [
+    8955008
+  ],
+  "unresolved": []
+}

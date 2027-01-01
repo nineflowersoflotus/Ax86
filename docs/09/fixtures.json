@@ -1,0 +1,160 @@
+[
+  {
+    "source": "tests/conditional/save.c",
+    "compiler": "gcc Debian 14.2.0-19",
+    "flags": [
+      "-m32",
+      "-Os",
+      "-fno-asynchronous-unwind-tables",
+      "-fno-pie"
+    ],
+    "linked": {
+      "sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+      "mode": "IA-32",
+      "format": "elf",
+      "base": 0,
+      "entry": 4096,
+      "mappings": [
+        {
+          "va": 0,
+          "offset": 0,
+          "size": 148,
+          "mem": 148,
+          "flags": "r"
+        },
+        {
+          "va": 4096,
+          "offset": 4096,
+          "size": 7,
+          "mem": 7,
+          "flags": "rx"
+        }
+      ]
+    },
+    "raw": {
+      "sha256": "7c883d3ce468a7d8f1912676b444305fcc06893338bcffca9bc3a92a50acc46a",
+      "mode": "IA-32",
+      "format": "raw",
+      "base": 4096,
+      "entry": 4096,
+      "mappings": [
+        {
+          "va": 4096,
+          "offset": 0,
+          "size": 7,
+          "mem": 7,
+          "flags": "rx"
+        }
+      ]
+    },
+    "function": 4096,
+    "hex": "85d274028911c3",
+    "contract": "Ax86.Examples.Conditional.Pre"
+  },
+  {
+    "source": "tests/fill/fill.c",
+    "compiler": "gcc Debian 14.2.0-19",
+    "flags": [
+      "-m32",
+      "-Os",
+      "-fno-asynchronous-unwind-tables",
+      "-fno-pie"
+    ],
+    "linked": {
+      "sha256": "a9dfd9498a7e4661c6dd7e44278a10d3b780d307e386af8ad922dc12c6e6a5a6",
+      "mode": "IA-32",
+      "format": "elf",
+      "base": 0,
+      "entry": 4096,
+      "mappings": [
+        {
+          "va": 0,
+          "offset": 0,
+          "size": 148,
+          "mem": 148,
+          "flags": "r"
+        },
+        {
+          "va": 4096,
+          "offset": 4096,
+          "size": 11,
+          "mem": 11,
+          "flags": "rx"
+        }
+      ]
+    },
+    "raw": {
+      "sha256": "b8496f1491f6120abc569a14da62770679db074602bb77aa0ad5c2957303235c",
+      "mode": "IA-32",
+      "format": "raw",
+      "base": 4096,
+      "entry": 4096,
+      "mappings": [
+        {
+          "va": 4096,
+          "offset": 0,
+          "size": 11,
+          "mem": 11,
+          "flags": "rx"
+        }
+      ]
+    },
+    "function": 4096,
+    "hex": "85d274064a891491ebf6c3",
+    "contract": "Ax86.Examples.Fill.Pre"
+  },
+  {
+    "source": "tests/pair/pair.c",
+    "compiler": "gcc Debian 14.2.0-19",
+    "flags": [
+      "-m32",
+      "-Os",
+      "-fno-asynchronous-unwind-tables",
+      "-fno-pie",
+      "-fomit-frame-pointer",
+      "-mpreferred-stack-boundary=2"
+    ],
+    "linked": {
+      "sha256": "801dbf9e9d9eb6398778ebc1fd17bc07aa92dad7aa50ac983aaaffdf8e4b5929",
+      "mode": "IA-32",
+      "format": "elf",
+      "base": 0,
+      "entry": 4100,
+      "mappings": [
+        {
+          "va": 0,
+          "offset": 0,
+          "size": 148,
+          "mem": 148,
+          "flags": "r"
+        },
+        {
+          "va": 4096,
+          "offset": 4096,
+          "size": 11,
+          "mem": 11,
+          "flags": "rx"
+        }
+      ]
+    },
+    "raw": {
+      "sha256": "4a472d7e27339bf8f589c164b429fa27d96baae1677a478b6e369ee00b1d9fee",
+      "mode": "IA-32",
+      "format": "raw",
+      "base": 4096,
+      "entry": 4096,
+      "mappings": [
+        {
+          "va": 4096,
+          "offset": 0,
+          "size": 11,
+          "mem": 11,
+          "flags": "rx"
+        }
+      ]
+    },
+    "function": 4100,
+    "hex": "8d4101c3e8f7ffffff40c3",
+    "contract": "Ax86.Examples.CallPair.Pre"
+  }
+]

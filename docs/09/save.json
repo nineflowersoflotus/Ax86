@@ -1,0 +1,70 @@
+{
+  "image": {
+    "sha256": "7c883d3ce468a7d8f1912676b444305fcc06893338bcffca9bc3a92a50acc46a",
+    "mode": "IA-32",
+    "format": "raw",
+    "base": 4096,
+    "entry": 4096,
+    "mappings": [
+      {
+        "va": 4096,
+        "offset": 0,
+        "size": 7,
+        "mem": 7,
+        "flags": "rx"
+      }
+    ]
+  },
+  "function": 4096,
+  "instructions": [
+    {
+      "pc": 4096,
+      "hex": "85d2",
+      "edges": [
+        4098
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+    },
+    {
+      "pc": 4098,
+      "hex": "7402",
+      "edges": [
+        4100,
+        4102
+      ],
+      "length": 2,
+      "kind": "branch",
+      "delta": 2,
+      "action": "Ax86.Action.branch 0x4#4 0x00000002#32"
+    },
+    {
+      "pc": 4100,
+      "hex": "8911",
+      "edges": [
+        4102
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    2)"
+    },
+    {
+      "pc": 4102,
+      "hex": "c3",
+      "edges": [],
+      "length": 1,
+      "kind": "return",
+      "delta": 0,
+      "action": "Ax86.Action.ret 0x0000#16"
+    }
+  ],
+  "block_starts": [
+    4096,
+    4100,
+    4102
+  ],
+  "unresolved": []
+}

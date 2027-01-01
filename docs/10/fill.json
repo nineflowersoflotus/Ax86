@@ -1,0 +1,92 @@
+{
+  "image": {
+    "sha256": "b8496f1491f6120abc569a14da62770679db074602bb77aa0ad5c2957303235c",
+    "mode": "IA-32",
+    "format": "raw",
+    "base": 4096,
+    "entry": 4096,
+    "mappings": [
+      {
+        "va": 4096,
+        "offset": 0,
+        "size": 11,
+        "mem": 11,
+        "flags": "rx"
+      }
+    ]
+  },
+  "function": 4096,
+  "instructions": [
+    {
+      "pc": 4096,
+      "hex": "85d2",
+      "edges": [
+        4098
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+    },
+    {
+      "pc": 4098,
+      "hex": "7406",
+      "edges": [
+        4100,
+        4106
+      ],
+      "length": 2,
+      "kind": "branch",
+      "delta": 6,
+      "action": "Ax86.Action.branch 0x4#4 0x00000006#32"
+    },
+    {
+      "pc": 4100,
+      "hex": "4a",
+      "edges": [
+        4101
+      ],
+      "length": 1,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.unary (Ax86.Unary32.dec) (Ax86.Reg32.edx), length := 1 })"
+    },
+    {
+      "pc": 4101,
+      "hex": "891491",
+      "edges": [
+        4104
+      ],
+      "length": 3,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.edx), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    3)"
+    },
+    {
+      "pc": 4104,
+      "hex": "ebf6",
+      "edges": [
+        4096
+      ],
+      "length": 2,
+      "kind": "jump",
+      "delta": 4294967286,
+      "action": "Ax86.Action.jump 0xfffffff6#32"
+    },
+    {
+      "pc": 4106,
+      "hex": "c3",
+      "edges": [],
+      "length": 1,
+      "kind": "return",
+      "delta": 0,
+      "action": "Ax86.Action.ret 0x0000#16"
+    }
+  ],
+  "block_starts": [
+    4096,
+    4100,
+    4106
+  ],
+  "unresolved": []
+}

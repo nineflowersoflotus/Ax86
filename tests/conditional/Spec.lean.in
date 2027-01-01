@@ -1,0 +1,7 @@
+import Ax86.Examples.Conditional
+
+open Examples.Conditional
+def Pre (s : State) := Examples.Conditional.Pre s 0x3000
+def Post (s t : State) := Examples.Conditional.Post s 0x3000 t
+theorem discharge (s : State) (h : Pre s) : generate plan (Post s) s := by
+  exact Examples.Conditional.obligations h

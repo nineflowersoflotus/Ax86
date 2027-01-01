@@ -1,0 +1,16 @@
+Ax86.CaseStudies.Bully.Velocity.inverse_schedule_error {s : Ax86.State} {mass : Ax86.Word32} {p : ℕ}
+  {a c d l j k z : Ax86.Word32} {m0 m1 m2 m3 : Ax86.Memory} (e : Ax86.CaseStudies.Bully.Velocity.Entry s mass p)
+  (h : Ax86.CaseStudies.Bully.Velocity.Inputs s (Ax86.X87.decoded32 mass) p a c d l j k z m0 m1 m2 m3)
+  (pick : Ax86.VC.Schedule) :
+  ∃ u t,
+    Ax86.runFuel 2 s = Except.ok u ∧
+      Ax86.VC.replay pick 3 u = Except.ok t ∧
+        t.eip = 4630523 ∧
+          t.memory.read32 (Ax86.CaseStudies.Bully.Velocity.scale.eval s) = some l ∧
+            t.fpu.st 0 = some (Ax86.X87.loaded32 l) ∧
+              |Ax86.X87.value32 l - 1 / Ax86.X87.value32 mass| ≤
+                Ax86.CaseStudies.Bully.Velocity.invBudget (Ax86.X87.decoded32 mass) p
+'Ax86.CaseStudies.Bully.Velocity.inverse_schedule_error' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]

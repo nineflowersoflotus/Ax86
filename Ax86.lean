@@ -26,3 +26,8 @@ import Ax86.CaseStudies.Bully.Reciprocal
 import Ax86.CaseStudies.Bully.ImpulseChain
 import Ax86.CaseStudies.Bully.SharedScale
 import Ax86.CaseStudies.Bully.Power
+import Ax86.Examples.Fill
+import Ax86.CaseStudies.Bully.SignFlow
+import Ax86.Examples.CallPair
+import Ax86.Verification.Certificate
+import Ax86.CaseStudies.Bully.InverseFlow

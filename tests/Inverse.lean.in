@@ -1,0 +1,10 @@
+import Ax86.CaseStudies.Bully.InverseFlow
+open CaseStudies.Bully.Velocity
+def Pre (s : State) := ∃ b p l m, InverseFlow.Pre s b p l m
+def Post (s t : State) :=
+  ∃ b p l m, InverseFlow.Pre s b p l m ∧ InverseFlow.Post s b p t
+theorem discharge (s : State) (h : Pre s) : generate plan (Post s) s := by
+  obtain ⟨b,p,l,m,h⟩ := h
+  apply VC.chain (a := InverseFlow.plan) (b := .done) (InverseFlow.obligations h)
+  intro t result
+  exact ⟨b,p,l,m,h,result⟩

@@ -1,0 +1,86 @@
+Ax86.VC.expand (g : Graph) (cut : Option Address) : Nat → Address → Plan
+Ax86.VC.chain {a b : Plan} {s : State} {P Q : State → Prop} (h : generate a P s)
+  (k : ∀ (t : State), P t → generate b Q t) : generate (a.append b) Q s
+Ax86.VC.retire {i : Site} {s : State} {Q : State → Prop} {rest : Plan} (atPC : i.present s)
+  (step : ∀ (c : Option Choices), ∃ t, tick (prepare s c) = Except.ok t ∧ generate rest Q t) :
+  generate (Plan.line i rest) Q s
+Ax86.VC.LoopProof.total {p : Plan} {Q : State → Prop} {s : State} (cert : LoopProof p Q s) : Total Q s
+Ax86.Examples.Fill.encoding :
+  EncodedSequence Examples.Fill.bytes
+    [Examples.Conditional.test.packet, Examples.Fill.je.packet, Examples.Fill.dec.packet, Examples.Fill.mov.packet,
+      Examples.Fill.back.packet, Examples.Fill.exitSite.packet]
+Ax86.Examples.CallPair.encoding :
+  EncodedSequence Examples.CallPair.bytes
+    [Examples.CallPair.lea.packet, (Examples.CallPair.returnAt 4099).packet, Examples.CallPair.caller.packet,
+      Examples.CallPair.inc.packet, (Examples.CallPair.returnAt 4106).packet]
+Ax86.CaseStudies.Bully.Velocity.InverseFlow.encoding :
+  EncodedSequence (List.take 10 (List.drop 8 impulse))
+    [InverseFlow.divide.packet, InverseFlow.spill.packet, InverseFlow.reload.packet]
+structure Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre (s : State) (b : X87.Dyadic) (p : Nat) (l : Word32)
+  (m : Memory) : Prop
+number of parameters: 5
+fields:
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.ip : s.eip = 4630513
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.cfg : X87.Config s.fpu p
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.operands : ∃ u v,
+      s.fpu.st 0 = some u ∧ s.fpu.st 1 = some v ∧ X87.finite u = Except.ok numerator ∧ X87.finite v = Except.ok b
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.pos : b.neg = false
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.nz : b.mant ≠ 0
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.ext : X87.ExtendedRange numerator
+      (X87.divideQ numerator b p X87.Rounding.nearestEven) p
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.lo : -16382 <
+      (X87.divideQ numerator b p X87.Rounding.nearestEven).unbiased
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.pack : X87.asSingle (inverseD b p)
+        (X87.quantize (inverseD b p) 24 X87.Rounding.nearestEven) =
+      Except.ok l
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.normal : X87.Normal32 l
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.w0 : s.memory.write32 (scale.eval s) l = some m
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.divCode : BytesAt s.memory 4630513 [222, 241]
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.c0 : BytesAt s.memory 4630515 q0
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.c1 : BytesAt m 4630519 q1
+constructor:
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Pre.mk {s : State} {b : X87.Dyadic} {p : Nat} {l : Word32} {m : Memory}
+    (ip : s.eip = 4630513) (cfg : X87.Config s.fpu p)
+    (operands :
+      ∃ u v,
+        s.fpu.st 0 = some u ∧ s.fpu.st 1 = some v ∧ X87.finite u = Except.ok numerator ∧ X87.finite v = Except.ok b)
+    (pos : b.neg = false) (nz : b.mant ≠ 0)
+    (ext : X87.ExtendedRange numerator (X87.divideQ numerator b p X87.Rounding.nearestEven) p)
+    (lo : -16382 < (X87.divideQ numerator b p X87.Rounding.nearestEven).unbiased)
+    (pack : X87.asSingle (inverseD b p) (X87.quantize (inverseD b p) 24 X87.Rounding.nearestEven) = Except.ok l)
+    (normal : X87.Normal32 l) (w0 : s.memory.write32 (scale.eval s) l = some m)
+    (divCode : BytesAt s.memory 4630513 [222, 241]) (c0 : BytesAt s.memory 4630515 q0) (c1 : BytesAt m 4630519 q1) :
+    InverseFlow.Pre s b p l m
+structure Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post (s : State) (b : X87.Dyadic) (p : Nat) (t : State) : Prop
+number of parameters: 4
+fields:
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.ip : t.eip = 4630523
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.regs : t.regs = s.regs
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.control : t.fpu.control = s.fpu.control
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.cfg : X87.Config t.fpu p
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.frame : Frame (word (scale.eval s)) s.memory t.memory
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.result : ∃ w,
+      X87.asSingle (inverseD b p) (X87.quantize (inverseD b p) 24 X87.Rounding.nearestEven) = Except.ok w ∧
+        t.memory.read32 (scale.eval s) = some w ∧ t.fpu.st 0 = some (X87.loaded32 w)
+constructor:
+  Ax86.CaseStudies.Bully.Velocity.InverseFlow.Post.mk {s : State} {b : X87.Dyadic} {p : Nat} {t : State}
+    (ip : t.eip = 4630523) (regs : t.regs = s.regs) (control : t.fpu.control = s.fpu.control) (cfg : X87.Config t.fpu p)
+    (frame : Frame (word (scale.eval s)) s.memory t.memory)
+    (result :
+      ∃ w,
+        X87.asSingle (inverseD b p) (X87.quantize (inverseD b p) 24 X87.Rounding.nearestEven) = Except.ok w ∧
+          t.memory.read32 (scale.eval s) = some w ∧ t.fpu.st 0 = some (X87.loaded32 w)) :
+    InverseFlow.Post s b p t
+Ax86.CaseStudies.Bully.Velocity.InverseFlow.verified {s : State} {b : X87.Dyadic} {p : Nat} {l : Word32} {m : Memory}
+  (h : InverseFlow.Pre s b p l m) : Total (InverseFlow.Post s b p) s
+Ax86.CaseStudies.Bully.Velocity.InverseFlow.scheduled {s : State} {b : X87.Dyadic} {p : Nat} {a c d l j k z : Word32}
+  {m0 m1 m2 m3 : Memory} (h : Chain s b p a c d l j k z m0 m1 m2 m3) (pick : Schedule) :
+  ∃ t, replay pick 3 s = Except.ok t ∧ InverseFlow.Post s b p t
+'Ax86.Examples.Fill.encoding' depends on axioms: [propext]
+'Ax86.Examples.CallPair.encoding' depends on axioms: [propext]
+'Ax86.CaseStudies.Bully.Velocity.InverseFlow.encoding' depends on axioms: [propext]
+'Ax86.CaseStudies.Bully.Velocity.InverseFlow.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.CaseStudies.Bully.Velocity.InverseFlow.scheduled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.VC.LoopProof.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.VC.chain' depends on axioms: [propext, Quot.sound]
+'Ax86.VC.retire' depends on axioms: [propext, Quot.sound]

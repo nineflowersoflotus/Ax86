@@ -509,3 +509,83 @@ example : ∃ t, runFuel 19 thirds = .ok t ∧ t.eip = 0x46a840 := by
   obtain ⟨t,rt,post,_⟩ := linear_impulse_execution i
   exact ⟨t,joinRun (n := 13) (m := 6) r rt,post.ip⟩
 end VelocityRegression
+
+namespace EngineRegression
+open Ax86.VC
+example : classify (.fpUnsupported .denormal) = .unsupportedFP .denormal := rfl
+example (s : State) : ¬ generate (.blocked (.missing 0)) (fun _ => True) s := by
+  simp [generate]
+example : unfoldCFG (fun _ => none) 1 4 = .blocked (.missing 4) := rfl
+example : unfoldCFG Examples.Conditional.graph 0 0x1000 = .blocked (.exhausted 0x1000) := rfl
+
+def call : Site := ⟨0,[0xe8,1,0,0,0],⟨.call 1,5⟩,by ax86_decode,by decide⟩
+example : unfoldCFG (fun _ => some call) 2 0 = .blocked (.call 0 6) := rfl
+example (s : State) (h : s.flags.zf = none) :
+    Expr.eval s (jumpIf 4 8 2) = .error (.undefinedCondition 4) := by
+  change (match (s.flags.zf.bind fun b => some (b != false)) with
+    | none => Except.error (Fault.undefinedCondition 4)
+    | some b => .ok {s with eip := if b then advanceIP s 2+8 else advanceIP s 2}) = _
+  rw [h]; rfl
+example : Expr.eval State.initial (write (.lit 9) (.lit 4) 2) =
+    .error (.data (.write 9)) := rfl
+example (a : Address) : ∀ p, word (a+4) p → ¬ word a p := by ax86_separate
+example : (do
+    let m ← Expr.eval State.initial (Expr.store (.lit (fun _ => some 0))
+      (.lit 0xffffffff) (.lit 0x12345678))
+    Expr.eval State.initial (Expr.load (.lit m) (.lit 0))) = some 0x00123456 := by decide
+example : Expr.eval State.initial (Expr.select (.lit true)
+    (Expr.add (.lit 255) (.lit 2) : Expr.BV 8) (.lit 0)) = 1 := by rfl
+example : ¬ CheckedWrite ⟨fun _ => True,fun _ => False,fun _ => True⟩
+    State.initial.memory State.initial.memory 0 2 := by
+  intro h
+  exact h.1 0 (by simp [word,Memory.Away32])
+end EngineRegression
+
+namespace EngineRegression
+open VC
+def nop : Site := ⟨0x1000,[0x90],⟨.linear (.register ⟨.nop,1⟩),1⟩,by ax86_decode,by decide⟩
+example (s : State) (ip : s.eip = nop.pc) (code : BytesAt s.memory nop.pc nop.bytes) :
+    generate (.node nop (fun _ => .done)) (fun t => t.eip = s.eip + 1) s := by
+  ax86_step
+  exact ⟨_,rfl,rfl⟩
+
+-- Neither an absent instruction nor a decoded store to unmapped memory can
+-- discharge a safety VC, even with the trivial postcondition.
+example (s : State) (h : s.memory.write32 (Examples.Conditional.ptr s)
+    (Examples.Conditional.value s) = none) :
+    ¬ generate (.line Examples.Conditional.mov .done) (fun _ => True) s := by
+  intro proof
+  obtain ⟨_,hyp⟩ := proof
+  obtain ⟨t,run,_⟩ := hyp none
+  rw [lift_sound] at run
+  simp [Examples.Conditional.mov,dispatch,step,executeMemory,EffectiveAddress.eval,
+    prepare,Examples.Conditional.ptr,Examples.Conditional.value] at run h
+  rw [h] at run
+  contradiction
+end EngineRegression
+
+namespace Ax86.StructuredTests
+open VC
+example (g : Graph) : expand g (some 7) 0 7 = .blocked (.exhausted 7) := rfl
+example : expand (fun _ => none) none 2 12 = .blocked (.missing 12) := rfl
+example {a b : Plan} {s : State} {P Q : State → Prop}
+    (h : generate a P s) (k : ∀ t, P t → generate b Q t) :
+    generate (a.append b) Q s := by
+  ax86_contract h
+  exact k
+open Examples.Fill in
+example {s target} (h : Examples.Fill.Pre s target) :
+    Total (Examples.Fill.Post s target) s := by
+  ax86_loop (initial h) using (iteration h)
+example (xs : List Word8) :
+    decodeSequence 6 (Examples.Fill.bytes ++ xs) = .ok
+      ([Examples.Conditional.test.packet,Examples.Fill.je.packet,Examples.Fill.dec.packet,
+        Examples.Fill.mov.packet,Examples.Fill.back.packet,Examples.Fill.exitSite.packet],xs) :=
+  Examples.Fill.encoding.correct xs
+example (xs : List Word8) :
+    decodeSequence 3 (((CaseStudies.Bully.Velocity.impulse.drop 8).take 10) ++ xs) = .ok
+      ([CaseStudies.Bully.Velocity.InverseFlow.divide.packet,
+        CaseStudies.Bully.Velocity.InverseFlow.spill.packet,
+        CaseStudies.Bully.Velocity.InverseFlow.reload.packet],xs) :=
+  CaseStudies.Bully.Velocity.InverseFlow.encoding.correct xs
+end Ax86.StructuredTests

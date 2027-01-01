@@ -1,0 +1,80 @@
+{
+  "image": {
+    "sha256": "457b595ae70e92031b04954de36525e52dd9ab5eb5f7364480ad2542e8a7d67b",
+    "mode": "IA-32",
+    "format": "pe",
+    "base": 4194304,
+    "entry": 8785457,
+    "mappings": [
+      {
+        "va": 4198400,
+        "offset": 4096,
+        "size": 5220754,
+        "mem": 5220754,
+        "flags": "rx"
+      },
+      {
+        "va": 9420800,
+        "offset": 5226496,
+        "size": 818122,
+        "mem": 818122,
+        "flags": "r"
+      },
+      {
+        "va": 10240000,
+        "offset": 6045696,
+        "size": 2129920,
+        "mem": 24280312,
+        "flags": "rw"
+      },
+      {
+        "va": 34521088,
+        "offset": 8175616,
+        "size": 26412,
+        "mem": 26412,
+        "flags": "r"
+      }
+    ]
+  },
+  "function": 4630513,
+  "instructions": [
+    {
+      "pc": 4630513,
+      "hex": "def1",
+      "edges": [
+        4630515
+      ],
+      "length": 2,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp (Ax86.X87.Instr.divReg 0x1#3 true true)"
+    },
+    {
+      "pc": 4630515,
+      "hex": "d95c2410",
+      "edges": [
+        4630519
+      ],
+      "length": 4,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.store\n    { base := some (Ax86.Reg32.esp), index := none, scale := 0x0#2, displacement := 0x00000010#32 }\n    true)"
+    },
+    {
+      "pc": 4630519,
+      "hex": "d9442410",
+      "edges": [
+        4630523
+      ],
+      "length": 4,
+      "kind": "next",
+      "delta": 0,
+      "action": "Ax86.Action.fp\n  (Ax86.X87.Instr.load { base := some (Ax86.Reg32.esp), index := none, scale := 0x0#2, displacement := 0x00000010#32 })"
+    }
+  ],
+  "block_starts": [
+    4630513
+  ],
+  "unresolved": [],
+  "stop": 4630523
+}

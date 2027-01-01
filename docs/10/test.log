@@ -1,0 +1,42 @@
++ lake build
++ lake env lean tools/Audit10.lean
++ python3 tests/engine.py
+Loop and inline proof replay passed. Rejected shallow plans and mutated SIB/LEA
+Inverse block replay passed. Rejected split instruction and altered reload
+Recompiled three fixtures; loader, CFG, certificate and rejection tests passed
+173 whole-function Unicorn cases passed
++ python3 tests/differential.py
+2697 differential cases passed
++ python3 tests/x87.py
+3504 x87 cases passed
++ python3 tests/steering.py
+672 steering x87 cases passed
++ python3 tests/bully_bytes.py ../evidence/Bully.exe
+8 Lean byte ranges match fixture (173 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
++ python3 tests/bully_bytes.py --velocity ../evidence/Bully.exe
+6 Lean byte ranges match fixture (245 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
+++ mktemp -d
++ tmp=/tmp/tmp.9ofItt4Wzy
++ python3 tools/ax86.py verify ../evidence/Bully.exe --function 0x46a7f1 --stop-at 0x46a7fb --spec tests/Inverse.lean.in --output /tmp/tmp.9ofItt4Wzy/Inverse.lean
+'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
++ cmp /tmp/tmp.9ofItt4Wzy/Inverse.lean docs/10/Inverse.lean
++ cmp /tmp/tmp.9ofItt4Wzy/i.json docs/10/inverse.json
++ python3 tools/ax86.py verify tests/fill/fill.bin --mode loop --spec tests/fill/Spec.lean.in --output /tmp/tmp.9ofItt4Wzy/Fill.lean
+'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
++ python3 tools/ax86.py verify tests/pair/pair.bin --function 0x1004 --mode inline --spec tests/pair/Spec.lean.in --output /tmp/tmp.9ofItt4Wzy/Pair.lean
+'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+
+
++ cp /tmp/tmp.9ofItt4Wzy/Pair.lean /tmp/tmp.9ofItt4Wzy/Fill.lean docs/10/
++ grep -REn '\b(sorry|admit|axiom)\b' '--include=*.lean' '--include=*.lean.in' --exclude-dir=.lake Ax86 Ax86.lean Ax86Tests.lean tests tools integration docs/10
++ test 1 -eq 1
++ echo VALIDATED
+VALIDATED
