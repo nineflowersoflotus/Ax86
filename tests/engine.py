@@ -92,11 +92,16 @@ with tempfile.TemporaryDirectory() as d:
     args = ["--base","0x46a7f1","--stop-at","0x46a7fb","--spec","tests/Inverse.lean.in"]
     block = cli("verify",inv,*args,"--output",tmp/"Inverse.lean")
     assert [r["length"] for r in block["instructions"]] == [2,4,4]
+    cli("check",tmp/"Inverse.lean","--image",inv)
     cli("cfg",inv,"--base","0x46a7f1","--stop-at","0x46a7fa",ok=False)
     inv.write_bytes(data[:-1]+b"\x14")
+    cli("check",tmp/"Inverse.lean","--image",inv,ok=False)
     cli("verify",inv,*args,"--output",tmp/"WrongReload.lean",ok=False)
     print("Inverse block replay passed. Rejected split instruction and altered reload")
     verify = ["--spec","tests/conditional/Spec.lean.in","--output",tmp/"Verified.lean"]
+    (tmp/"empty").write_text("  ")
+    cli("verify",tmp/"save.elf","--spec",tmp/"empty","--output",tmp/"Empty.lean",ok=False)
+    assert not (tmp/"Empty.lean").exists()
     cli("verify",tmp/"save.elf",*verify)
     cli("check",tmp/"Verified.lean")
     cli("certify",tmp/"fill.bin","--output",tmp/"Fill.lean")

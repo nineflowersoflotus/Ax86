@@ -100,9 +100,9 @@ theorem freeSlot {f : Stack} (h : f.st 7 = none) :
   exact h
 
 set_option maxHeartbeats 1500000
-theorem products_execution {s b p a c d l j k z m0 m1 m2 m3}
+theorem products_stable {s b p a c d l j k z m0 m1 m2 m3}
     (h : Chain s b p a c d l j k z m0 m1 m2 m3) :
-    ∃ f, runFuel 11 s = .ok {s with fpu := f, memory := m3, eip := 0x46a820} ∧
+    ∃ f, Stable 11 s {s with fpu := f, memory := m3, eip := 0x46a820} ∧ runFuel 11 s = .ok {s with fpu := f, memory := m3, eip := 0x46a820} ∧
       Config f p ∧ f.st 7 = none ∧ f.control = s.fpu.control ∧
       m3.read32 (dx.eval s) = some j ∧ m3.read32 (dy.eval s) = some k ∧
       m3.read32 (dz.eval s) = some z := by
@@ -143,12 +143,37 @@ theorem products_execution {s b p a c d l j k z m0 m1 m2 m3}
   have z6 : f6.st 0 = some (loaded32 l) := b6.trans ((a5.rest 0 (by decide)).trans z4)
   obtain ⟨f7,r7,c7,w7,_,e7,_⟩ := mulStore (s := t6) (n := 7) c6 z6 h.zed
     (.inl ⟨rawZ,rz,q8cert.fetch_ok h.c8 (by decide)⟩) (q9cert.fetch_ok h.c9 (by decide)) h.w3
-  refine ⟨f7,?_,c7,e7,w7.trans (w6.trans (a5.cw.trans (w4.trans (a3.cw.trans
+  have divFetch : fetch s.memory s.eip = .ok ⟨.fp (.divReg 1 true true),2⟩ := by
+    rw [h.ip]
+    have cert : FetchCertificate [] [0xde,0xf1] ⟨.fp (.divReg 1 true true),2⟩ := .more rfl (.last rfl)
+    exact cert.fetch_ok h.divCode (by decide)
+  have st0 := (Stable.one (.div ..) divFetch r0).1
+  have st1 := (Stable.one (.store ..) (q0cert.fetch_ok h.c0 (by decide)) r1).1
+  have st2 := (Stable.one (.load ..) (q1cert.fetch_ok h.c1 (by decide)) r2).1
+  have st3 := (Stable.one (.dup ..) (q2cert.fetch_ok h.c2 (by decide)) r3).1
+  have st4 := Stable.two (s := t3) (q3cert.fetch_ok h.c3 (by decide)) (.mem ..) (by simp)
+    (q4cert.fetch_ok h.c4 (by decide)) r4
+  have st5 := (Stable.one (.dup ..) (q5cert.fetch_ok h.c5 (by decide)) r5).1
+  have st6 := Stable.two (s := t5) (q6cert.fetch_ok h.c6 (by decide)) (.mem ..) (by simp)
+    (q7cert.fetch_ok h.c7 (by decide)) r6
+  have st7 := Stable.two (s := t6) (q8cert.fetch_ok h.c8 (by decide)) (.mem ..) (by simp)
+    (q9cert.fetch_ok h.c9 (by decide)) r7
+  have stable := ((((((st0.join st1).join st2).join st3).join st4).join st5).join st6).join st7
+  refine ⟨f7,stable,?_,c7,e7,w7.trans (w6.trans (a5.cw.trans (w4.trans (a3.cw.trans
     (w2.trans (w1.trans cw)))))),?_,?_,Memory.read32_write32 h.w3⟩
   · exact advance r0 (advance r1 (advance r2 (advance r3
       (joinRun r4 (advance r5 (joinRun r6 r7))))))
   · rw [Memory.field_frame h.w3 sh,Memory.field_frame h.w2 sg,Memory.read32_write32 h.w1]
   · rw [Memory.field_frame h.w3 si,Memory.read32_write32 h.w2]
+theorem products_execution {s b p a c d l j k z m0 m1 m2 m3}
+    (h : Chain s b p a c d l j k z m0 m1 m2 m3) :
+    ∃ f, runFuel 11 s = .ok {s with fpu := f, memory := m3, eip := 0x46a820} ∧
+      Config f p ∧ f.st 7 = none ∧ f.control = s.fpu.control ∧
+      m3.read32 (dx.eval s) = some j ∧ m3.read32 (dy.eval s) = some k ∧
+      m3.read32 (dz.eval s) = some z := by
+  obtain ⟨f,_,r,post⟩ := products_stable h
+  exact ⟨f,r,post⟩
+
 def massField := field .esi 0x158
 def massBytes : List Word8 := [0xd9,0x86,0x58,1,0,0]
 theorem massSlice : impulse.take 10 = massBytes ++ [0xd9,0xe8,0xde,0xf1] := rfl
@@ -163,9 +188,9 @@ structure Entry (s : State) (mass : Word32) (p : Nat) : Prop where
   load : BytesAt s.memory 0x46a7e9 massBytes
   one : BytesAt s.memory 0x46a7ef [0xd9,0xe8]
 
-theorem start {s mass p a c d l j k z m0 m1 m2 m3}
+theorem start_stable {s mass p a c d l j k z m0 m1 m2 m3}
     (e : Entry s mass p) (h : Inputs s (decoded32 mass) p a c d l j k z m0 m1 m2 m3) :
-    ∃ g, runFuel 2 s = .ok {s with fpu := g, eip := 0x46a7f1} ∧
+    ∃ g, Stable 2 s {s with fpu := g,eip := 0x46a7f1} ∧ runFuel 2 s = .ok {s with fpu := g, eip := 0x46a7f1} ∧
       Chain {s with fpu := g, eip := 0x46a7f1} (decoded32 mass) p a c d l j k z m0 m1 m2 m3 := by
   have cert : FetchCertificate [] massBytes ⟨.fp (.load massField),6⟩ :=
     .more rfl (.more rfl (.more rfl (.more rfl (.more rfl (.last rfl)))))
@@ -197,10 +222,20 @@ theorem start {s mass p a c d l j k z m0 m1 m2 m3}
     apply congrArg Except.ok
     simp only [Dyadic.mk.injEq]
     decide
-  refine ⟨g,?_,⟨?_,rfl,cg,v,loaded32 mass,u,second,unit,(normal_load e.normal).2⟩⟩
-  · have rr := fpTick (s := t) (one.fetch_ok e.one (by decide)) he
-    exact advance r (advance rr rfl)
+  have st := (Stable.one (s := s) (.load massField) (n := 6)
+    (by rw [e.ip]; exact cert.fetch_ok e.load (by decide)) r).1
+  have snd := one.fetch_ok e.one (by decide)
+  have rr := fpTick (s := t) snd he
+  refine ⟨g,st.join (Stable.one (.const true) snd rr).1,?_,⟨?_,rfl,cg,v,loaded32 mass,u,second,unit,(normal_load e.normal).2⟩⟩
+  · exact advance r (advance rr rfl)
   · cases h; constructor <;> assumption
+
+theorem start {s mass p a c d l j k z m0 m1 m2 m3}
+    (e : Entry s mass p) (h : Inputs s (decoded32 mass) p a c d l j k z m0 m1 m2 m3) :
+    ∃ g, runFuel 2 s = .ok {s with fpu := g, eip := 0x46a7f1} ∧
+      Chain {s with fpu := g, eip := 0x46a7f1} (decoded32 mass) p a c d l j k z m0 m1 m2 m3 := by
+  obtain ⟨g,_,r,post⟩ := start_stable e h
+  exact ⟨g,r,post⟩
 
 structure Finish (s : State) (m : Memory) (x y j k : Word32) (p : Nat) : Prop where
   c0 : BytesAt m 0x46a820 i0
@@ -230,5 +265,43 @@ theorem prepared {s mass p a c d l j k z m0 m1 m2 m3 x y}
   exact ⟨f,joinRun r rr,⟨rfl,cf,freeSlot free,w.c0,w.c1,w.c2,w.c3,w.c4,w.c5,
     w.rx,w.ry,rj,rk,w.sep,w.nx,w.ny,w.nj,w.nk,w.ax,w.ay⟩,rz⟩
 
+/-- All 19 ticks, including both velocity stores, respect arbitrary
+    schedules for the six integer flags. -/
+theorem impulse_stable {s mass p a c d l j k z m0 m1 m2 m3 x y}
+    (e : Entry s mass p) (h : Inputs s (decoded32 mass) p a c d l j k z m0 m1 m2 m3)
+    (w : Finish s m3 x y j k p) {t} (run : runFuel 19 s = .ok t) :
+    Stable 19 s t := by
+  obtain ⟨g,sa,ra,ch⟩ := start_stable e h
+  obtain ⟨f,sb,rb,cfg,free,_,rj,rk,_⟩ := products_stable ch
+  have data : Impulse {s with fpu := f,memory := m3,eip := 0x46a820} x y j k p :=
+    ⟨rfl,cfg,freeSlot free,w.c0,w.c1,w.c2,w.c3,w.c4,w.c5,w.rx,w.ry,rj,rk,w.sep,w.nx,w.ny,w.nj,w.nk,w.ax,w.ay⟩
+  obtain ⟨u,sc,rc,_⟩ := linear_stable data
+  have eq := (joinRun (joinRun ra rb) rc).symm.trans run
+  cases eq
+  exact (sa.join sb).join sc
+
+#print axioms impulse_stable
 #print axioms prepared
+end Ax86.CaseStudies.Bully.Velocity
+
+namespace Ax86.CaseStudies.Bully.Velocity
+open VC X87
+def writes (s : State) : Region := fun q =>
+  word (scale.eval s) q ∨ word (dx.eval s) q ∨ word (dy.eval s) q ∨
+  word (dz.eval s) q ∨ word (vx.eval s) q ∨ word (vy.eval s) q
+
+theorem impulse_frame {s mass p a c d l j k z m0 m1 m2 m3 x y}
+    (e : Entry s mass p) (h : Inputs s (decoded32 mass) p a c d l j k z m0 m1 m2 m3)
+    (w : Finish s m3 x y j k p) {t} (run : runFuel 19 s = .ok t) :
+    t.regs = s.regs ∧ Frame (writes s) s.memory t.memory := by
+  obtain ⟨f,r,i,_⟩ := prepared e h w
+  obtain ⟨u,r',post,_⟩ := linear_impulse_execution i
+  have eq := (joinRun r r').symm.trans run
+  cases eq
+  refine ⟨post.regs,?_⟩
+  intro q out
+  simp only [writes,not_or] at out
+  obtain ⟨a0,a1,a2,a3,a4,a5⟩ := out
+  have e1 : t.memory q = m3 q := post.frame q (Classical.byContradiction a4) (Classical.byContradiction a5)
+  rw [e1,Frame.store h.w3 q a3,Frame.store h.w2 q a2,Frame.store h.w1 q a1,Frame.store h.w0 q a0]
 end Ax86.CaseStudies.Bully.Velocity

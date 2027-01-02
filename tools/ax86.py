@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Untrusted IA-32 image reader and certificate proposer. Run from the repo root."""
 import argparse
+from countdown import natural_loops, synthesize, call_summary, encoding_proofs
 import hashlib
 import json
 from pathlib import Path
@@ -115,15 +116,17 @@ def discover(data, image, entry, limit, single, inline=False, stop=None):
             starts.update(i["edges"])
     report = dict(image=image, function=entry, instructions=list(nodes.values()),
                   block_starts=sorted(starts.intersection(nodes)), unresolved=issues)
+    if not single:
+        report["natural_loops"] = natural_loops(nodes,entry)
     if stop is not None:
         report["stop"] = stop
         require(any(stop in i["edges"] for i in nodes.values()), "stop is not a discovered successor")
     return report
 
 
-def emit(report, fuel, spec, mode='plain'):
+def proof_text(report, fuel, spec, mode):
     require(not report["unresolved"], "incomplete CFG; inspect cfg output")
-    lines = ["import Ax86.Verification.Certificate"]
+    lines = ["import Ax86.Verification.Certificate", "import Ax86.Verification.EncodingSequence"]
     if spec:
         lines += [s for s in spec.splitlines() if s.startswith("import ")]
     lines += ["namespace Ax86.Generated", "open VC",
@@ -140,6 +143,7 @@ def emit(report, fuel, spec, mode='plain'):
         names.append(name)
         bs = list(bytes.fromhex(i["hex"]))
         lines.append(f"def {name} : Site := ⟨{i['pc']},{bs},packetOf {bs},by ax86_decode,by decide⟩")
+    lines += encoding_proofs(report["instructions"])
     lines += [f"def graph : Graph := fun pc => [{','.join(names)}].find? (fun s => s.pc == pc)",
               f"def plan := unfoldCFG graph {fuel} {report['function']}"]
     if mode != "plain":
@@ -147,6 +151,25 @@ def emit(report, fuel, spec, mode='plain'):
         if mode == "block":
             cut = f"(some {report['stop']})"
         lines[-1] = f"def plan := expand graph {cut} {fuel} {report['function']}"
+    if spec and "-- ax86: " in spec:
+        lines += [f"def sites : List Site := [{','.join(names)}]",
+                  f"def entry : Address := {report['function']}"]
+        for j, name in enumerate(names):
+            witness = ".head _"
+            for _ in range(j):
+                witness = f".tail _ ({witness})"
+            lines.append(f"theorem member{name[4:]} : {name} ∈ sites := {witness}")
+        lines += [s for s in spec.splitlines() if not s.startswith("import ")]
+        if "-- ax86: descending" in spec and mode == "loop":
+            lines += synthesize(report,fuel)
+        elif "-- ax86: plus-two" in spec and mode == "inline":
+            lines += call_summary(report,fuel)
+        else:
+            raise ValueError("unsupported proof strategy or mode")
+        lines += ["theorem binary (s : State) (h : Pre s) :",
+                  "    ∃ n t, runFuel n s = .ok t ∧ Post s t := (verified s h).run",
+                  "#print axioms binary", "end Ax86.Generated"]
+        return "\n".join(lines)+"\n"
     if spec:
         lines += [s for s in spec.splitlines() if not s.startswith("import ")]
         lines.append("theorem verified (s : State) (h : Pre s) : Total (Post s) s :=")
@@ -167,8 +190,29 @@ def emit(report, fuel, spec, mode='plain'):
     return "\n".join(lines) + "\n"
 
 
-def check(path):
-    p = subprocess.run(["lake", "env", "lean", str(path)], capture_output=True, text=True)
+def emit(report, fuel, spec, mode="plain"):
+    proof = proof_text(report,fuel,spec,mode)
+    img = report["image"]
+    names = ",".join("site"+str(i["pc"]) for i in report["instructions"])
+    return "import Ax86.Binary.Image\n" + proof + f"""
+namespace Ax86.Generated
+def fileSites : List VC.Site := [{names}]
+theorem file_fetch {{b l}} {{m : Memory}} (ok : Image.accepts b l fileSites = true)
+    (loaded : ∀ a w, Image.code b l a = some w → m a = some w)
+    {{i : VC.Site}} (hi : i ∈ fileSites) : fetch m i.pc = .ok i.packet :=
+  Image.fetch_file ok loaded hi
+end Ax86.Generated
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected one image path")
+  Ax86.Image.checkFile file "{img['format']}" {img['base']} {img['entry']} Ax86.Generated.fileSites
+"""
+
+
+def check(path, image=None):
+    args = ["lake","env","lean"]
+    args += ["--run",str(path),str(image)] if image else [str(path)]
+    p = subprocess.run(args, capture_output=True, text=True)
     print(p.stdout, file=sys.stderr)
     print(p.stderr, file=sys.stderr)
     require(p.returncode == 0 and "sorry" not in p.stdout+p.stderr, "Lean check failed")
@@ -187,11 +231,12 @@ def main():
     parser.add_argument("--stop-at",type=lambda x: int(x,0),
                         help="cut a direct block at this exclusive successor address")
     parser.add_argument("--fuel", type=int)
+    parser.add_argument("--image",type=Path,help="replay generated file-backed site checks")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--spec", type=Path, help="trusted Lean source with Pre, Post and discharge")
     a = parser.parse_args()
     if a.command == "check":
-        return check(a.file)
+        return check(a.file,a.image)
     data = a.file.read_bytes()
     image = inspect(data, a.base, a.format)
     if a.command == "inspect":
@@ -211,11 +256,13 @@ def main():
         require(a.command != "verify" or a.spec, "supply --spec")
         fuel = a.fuel if a.fuel is not None else len(report["instructions"])
         require(fuel > 0, "invalid fuel")
-        code = emit(report, fuel, a.spec.read_text() if a.command == "verify" else None, a.mode)
+        spec = a.spec.read_text() if a.command == "verify" else None
+        require(spec is None or spec.strip(), "empty specification")
+        code = emit(report, fuel, spec, a.mode)
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)/"Verification.lean"
             tmp.write_text(code)
-            check(tmp)
+            check(tmp,a.file)
         with a.output.open("x") as out:
             out.write(code)
     elif report["unresolved"]:

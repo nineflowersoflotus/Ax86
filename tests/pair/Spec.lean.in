@@ -1,5 +1,4 @@
-import Ax86.Examples.CallPair
-def Pre (s : State) := Examples.CallPair.Pre s 0x3000
-def Post (s t : State) := Examples.CallPair.Post s 0x3000 t
-theorem discharge (s : State) (h : Pre s) : generate plan (Post s) s :=
-  Examples.CallPair.obligations h
+import Ax86.Examples.PairFamily
+-- ax86: plus-two
+def Pre := Examples.PairFamily.Input sites entry 0x3000
+def Post (s : State) := Examples.CallPair.Post s 0x3000

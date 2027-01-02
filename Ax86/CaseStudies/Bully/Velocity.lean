@@ -1,3 +1,4 @@
+import Ax86.Verification.X87.Stable
 import Ax86.Verification.X87.Field
 import Ax86.CaseStudies.Bully.VelocityBytes
 namespace Ax86.CaseStudies.Bully.Velocity
@@ -114,8 +115,8 @@ theorem adjacent (s : State) : Separate (vx.eval s) (vy.eval s) ∧ Separate (vy
   simp [Separate,Memory.Away32,vx,vy,field,EffectiveAddress.eval]
   <;> bv_decide (config := { enums := false })
 
-theorem linear_impulse_execution {s x y j k p} (h : Impulse s x y j k p) :
-    ∃ t, runFuel 6 s = .ok t ∧ PairPost s t (vx.eval s) (vy.eval s) 0x46a840
+theorem linear_stable {s x y j k p} (h : Impulse s x y j k p) :
+    ∃ t, Stable 6 s t ∧ runFuel 6 s = .ok t ∧ PairPost s t (vx.eval s) (vy.eval s) 0x46a840
       (resultD (opD .add j x) p) (resultD (opD .add y k) p) ∧
       t.fpu.status.top = s.fpu.status.top ∧ t.fpu.slots = s.fpu.slots := by
   obtain ⟨f,m,u,run,hu,hx,cf,fc,ft,fs⟩ := triple (src := dx) (a := vx) (dst := vx)
@@ -123,7 +124,11 @@ theorem linear_impulse_execution {s x y j k p} (h : Impulse s x y j k p) :
     (by rw [h.ip]; exact i0cert.fetch_ok h.c0 (by decide))
     (by rw [h.ip]; exact i1cert.fetch_ok h.c1 (by decide))
     (by rw [h.ip]; exact i2cert.fetch_ok h.c2 (by decide)) h.ax
-  rw [h.ip] at run
+  have left := Stable.three (src := dx) (op := .add) (a := vx) (dst := vx) (i := 4) (n := 6) (k := 6)
+    (by rw [h.ip]; exact i0cert.fetch_ok h.c0 (by decide))
+    (by rw [h.ip]; exact i1cert.fetch_ok h.c1 (by decide))
+    (by rw [h.ip]; exact i2cert.fetch_ok h.c2 (by decide)) run
+  rw [h.ip] at left run
   let r : State := {s with fpu := f, memory := m, eip := 0x46a830}
   change runFuel 3 s = .ok r at run
   have ry := (Memory.field_frame hu (adjacent s).1).trans h.ry
@@ -135,9 +140,19 @@ theorem linear_impulse_execution {s x y j k p} (h : Impulse s x y j k p) :
     (i4cert.fetch_ok (h.c4.afterWrite hu) (by decide))
     (i5cert.fetch_ok (h.c5.afterWrite hu) (by decide)) h.ay
   let t : State := {s with fpu := g, memory := o, eip := 0x46a840}
-  refine ⟨t,?_,pairWrites rfl rfl rfl (gc.trans fc) hu hv hx hy (adjacent s).2,gt.trans ft,gs.trans fs⟩
+  have right := Stable.three (s := r) (i3cert.fetch_ok (h.c3.afterWrite hu) (by decide))
+    (i4cert.fetch_ok (h.c4.afterWrite hu) (by decide))
+    (i5cert.fetch_ok (h.c5.afterWrite hu) (by decide)) run2
+  refine ⟨t,left.join right,?_,pairWrites rfl rfl rfl (gc.trans fc) hu hv hx hy (adjacent s).2,gt.trans ft,gs.trans fs⟩
   rw [show 6 = 3+3 by rfl,runFuel_append,run]
   exact run2
+
+theorem linear_impulse_execution {s x y j k p} (h : Impulse s x y j k p) :
+    ∃ t, runFuel 6 s = .ok t ∧ PairPost s t (vx.eval s) (vy.eval s) 0x46a840
+      (resultD (opD .add j x) p) (resultD (opD .add y k) p) ∧
+      t.fpu.status.top = s.fpu.status.top ∧ t.fpu.slots = s.fpu.slots := by
+  obtain ⟨t,_,r,post⟩ := linear_stable h
+  exact ⟨t,r,post⟩
 
 #print axioms linear_impulse_execution
 end Ax86.CaseStudies.Bully.Velocity

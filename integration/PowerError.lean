@@ -1,3 +1,4 @@
+import Ax86.CaseStudies.Bully.Runtime
 import ImpulseError
 import Ax86.CaseStudies.Bully.Power
 import Ax86.CaseStudies.Bully.SharedScale
@@ -88,6 +89,38 @@ theorem timestep_damping {s dt p m fuel r d ε l q m₁ n x y}
   obtain ⟨t,z,rt,hz⟩ := returned_damping approx ret tail positive
   exact ⟨t,z,joinRun (joinRun ra rr) rt,hz⟩
 
+/-- Only the suffix beyond CMP/JZ is external. The selector is read
+    in post-CALL memory, so possible stack aliasing is explicit. -/
+def Suffix (s : State) (v dt : Word32) (fuel : Nat) (r : State) (d : Dyadic) (ε : ℝ) : Prop :=
+  ∀ t : State, t.eip = route v → t.fpu.st 0 = some (loaded32 dt) →
+    t.fpu.st 1 = some (coeff true) → t.memory.read32 (t.regs.read .esp) = some (pc true+17) →
+    runFuel 5 s = .ok t → runFuel fuel t = .ok r ∧ |realD d - ideal true dt| ≤ ε
+
+theorem routed_decay {s dt p m v fuel r d ε l q m₁ n x y}
+    (call : Call true s dt p m) (gate : RuntimeInput m v)
+    (suffix : Suffix s v dt fuel r d ε) (ret : Returned r d l q m₁ n)
+    (tail : InlineTail r n x y l q) (positive : 0 ≤ value32 l)
+    (time : 1 ≤ value32 dt) :
+    let B := (15938355:ℝ)/16777216
+    let E := ε + budget d 24
+    let R := radius (opD .mul x l) (opD .mul l y) q
+    ∃ t z, runFuel ((5+fuel)+12) s = .ok t ∧
+      represents t.memory (bx.eval r) (byField.eval r) z ∧
+      value32 l ≤ B + E ∧
+      (R < (1-B-E)*speed (vec x y) → speed z < speed (vec x y)) := by
+  obtain ⟨a,ra,ip,_,t0,t1,sp⟩ := runtime_entry call gate
+  obtain ⟨rr,approx⟩ := suffix a ip t0 t1 sp ra
+  obtain ⟨t,z,rt,rep,err,_,strict⟩ := returned_damping approx ret tail positive
+  have bound : ideal true dt ≤ (15938355:ℝ)/16777216 := by
+    simp only [ideal,exact_base,if_true]
+    exact Real.rpow_le_self_of_le_one (by norm_num) (by norm_num) time
+  refine ⟨t,z,joinRun (joinRun ra rr) rt,rep,?_,?_⟩
+  · linarith only [(abs_le.mp err).2,bound]
+  · intro gap
+    apply strict
+    exact gap.trans_le (mul_le_mul_of_nonneg_right (by linarith only [bound]) (Real.sqrt_nonneg _))
+
+#print axioms routed_decay
 #print axioms returned_damping
 #print axioms timestep_damping
 end

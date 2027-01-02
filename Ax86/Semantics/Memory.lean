@@ -1,3 +1,4 @@
+import Ax86.Semantics.Arithmetic
 import Ax86.Core.Memory
 import Ax86.ISA.MemoryInstruction
 namespace Ax86
@@ -9,6 +10,11 @@ inductive MemoryFault where
 /-- Flat memory model; faults return no committed successor. -/
 def executeMemory (i : MemoryInstruction) (s : State) : Except MemoryFault State :=
   match i with
+  | .cmpImm src value =>
+    let a := src.eval s
+    match s.memory.read32 a with
+    | some w => .ok {s with flags := subFlags w value}
+    | none => .error (.read a)
   | .load dst src =>
     let a := src.eval s
     match s.memory.read32 a with

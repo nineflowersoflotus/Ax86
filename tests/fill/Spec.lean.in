@@ -1,12 +1,10 @@
-import Ax86.Examples.Fill
-open Examples.Fill
-def Pre (s : State) := Examples.Fill.Pre s 0x3000
-def Post (s t : State) := Examples.Fill.Post s 0x3000 t
-def discharge (s : State) (h : Pre s) : LoopProof plan (Post s) s := by
-  have layout : plan = body := by
-    change Plan.line Examples.Conditional.test (.node je _) = Plan.line Examples.Conditional.test (.node je _)
-    congr 2
-    funext b
-    cases b <;> rfl
-  rw [layout]
-  exact ⟨Inv s,rank,initial h,iteration h⟩
+import Ax86.Verification.Descending
+-- ax86: descending
+open VC.Descending
+def target : Address := 0x3000
+def Pre := Input sites entry target
+def Post (s : State) := Output s target
+macro "discharge_bv" : tactic =>
+  `(tactic| (simp only [Update.zf,Update.ax,Update.dx,beq_iff_eq,beq_eq_false_iff_ne,
+      Bool.not_eq_true,Bool.not_eq_false,if_true,if_false,Bool.false_eq_true] at *
+    <;> first | rfl | assumption | bv_decide (config := { enums := false })))

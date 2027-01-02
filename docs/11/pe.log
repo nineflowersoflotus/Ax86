@@ -1,0 +1,18 @@
++ python3 -B tools/ax86.py verify ../evidence/Bully.exe --function 0x46a7f1 --stop-at 0x46a7fb --spec tests/Inverse.lean.in --output ../Inverse12.lean
+'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean checked 3 sites against the pe input
+
+
++ python3 -B tools/ax86.py certify ../evidence/Bully.exe --function 0x46a7e9 --stop-at 0x46a840 --output ../Impulse12.lean
+Lean checked 19 sites against the pe input
+
+
++ python3 -B tools/ax86.py check docs/11/Impulse.lean --image ../evidence/Bully.exe
+'Ax86.Generated.impulse_bytes' depends on axioms: [propext]
+Checked contiguous 87-byte horizontal input
+Lean checked 19 sites against the pe input
+
+
++ lake env lean docs/11/Impulse.lean
+'Ax86.Generated.impulse_bytes' depends on axioms: [propext]

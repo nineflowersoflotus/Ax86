@@ -75,10 +75,10 @@ theorem firstLoad {b s dt p m} (h : Call b s dt p m) :
   have free : f.st 7 = none := ((pushed cf wf tf zf fr).rest 6 (by decide)).trans h.free2
   exact ⟨f,r,cf,zf,free⟩
 
-theorem power_call {b s dt p m} (h : Call b s dt p m) :
+theorem power_call_memory {b s dt p m} (h : Call b s dt p m) :
     ∃ t, runFuel 3 s = .ok t ∧ t.eip = 0x85cb70 ∧
       t.fpu.st 0 = some (loaded32 dt) ∧ t.fpu.st 1 = some (coeff b) ∧
-      t.memory.read32 (t.regs.read .esp) = some (pc b+17) := by
+      t.memory.read32 (t.regs.read .esp) = some (pc b+17) ∧ t.memory = m := by
   obtain ⟨f,r,cf,zf,free⟩ := firstLoad h
   let t : State := {s with fpu := f,eip := pc b+6}
   have hr : t.memory.read32 (timeField.eval t) = some dt := by
@@ -99,9 +99,16 @@ theorem power_call {b s dt p m} (h : Call b s dt p m) :
     have save : u.memory.write32 (u.regs.read .esp-4) (pc b+17) = some m := h.save
     simp only [dispatch,i,save,j]; rfl
   refine ⟨v,advance r (advance rg (advance (n := 0) rv rfl)),rfl,zg,
-    ((pushed cg wg tg zg fg).rest 0 (by decide)).trans zf,?_⟩
+    ((pushed cg wg tg zg fg).rest 0 (by decide)).trans zf,?_,rfl⟩
   simp only [v,State.setReg,read_write_same]
   exact Memory.read32_write32 h.save
+
+theorem power_call {b s dt p m} (h : Call b s dt p m) :
+    ∃ t, runFuel 3 s = .ok t ∧ t.eip = 0x85cb70 ∧
+      t.fpu.st 0 = some (loaded32 dt) ∧ t.fpu.st 1 = some (coeff b) ∧
+      t.memory.read32 (t.regs.read .esp) = some (pc b+17) := by
+  obtain ⟨t,r,i,a,c,d,_⟩ := power_call_memory h
+  exact ⟨t,r,i,a,c,d⟩
 
 theorem returnSlice : (inlineScale.drop 17).take 12 = q0 ++ q1 ++ q0 := rfl
 

@@ -1,0 +1,1163 @@
+{
+  "gcc": "14.2.0",
+  "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+  "lean": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "rows": [
+    {
+      "name": "save",
+      "flags": [
+        "-m32",
+        "-Os",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 2676,
+      "encoding_sequences": 1,
+      "elf_sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+      "text_hex": "85d274028911c3",
+      "status": "verified",
+      "seconds": 0.795,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]\nLean checked 4 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 7,
+              "mem": 7,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "7402",
+            "edges": [
+              4100,
+              4102
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 2,
+            "action": "Ax86.Action.branch 0x4#4 0x00000002#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "8911",
+            "edges": [
+              4102
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    2)"
+          },
+          {
+            "pc": 4102,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4102
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    },
+    {
+      "name": "save",
+      "flags": [
+        "-m32",
+        "-O1",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 2676,
+      "encoding_sequences": 1,
+      "elf_sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+      "text_hex": "85d274028911c3",
+      "status": "verified",
+      "seconds": 0.852,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]\nLean checked 4 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 7,
+              "mem": 7,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "7402",
+            "edges": [
+              4100,
+              4102
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 2,
+            "action": "Ax86.Action.branch 0x4#4 0x00000002#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "8911",
+            "edges": [
+              4102
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    2)"
+          },
+          {
+            "pc": 4102,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4102
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    },
+    {
+      "name": "save",
+      "flags": [
+        "-m32",
+        "-O2",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 2676,
+      "encoding_sequences": 1,
+      "elf_sha256": "dd62b878b455f65273489d3ce9bdd34e7b5eef7e2036ae24ad8a9c4db72ab1c9",
+      "text_hex": "85d274028911c3",
+      "status": "verified",
+      "seconds": 0.877,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.trace' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Quot.sound]\nLean checked 4 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "dd62b878b455f65273489d3ce9bdd34e7b5eef7e2036ae24ad8a9c4db72ab1c9",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 7,
+              "mem": 7,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "7402",
+            "edges": [
+              4100,
+              4102
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 2,
+            "action": "Ax86.Action.branch 0x4#4 0x00000002#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "8911",
+            "edges": [
+              4102
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    2)"
+          },
+          {
+            "pc": 4102,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4102
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    },
+    {
+      "name": "fill",
+      "flags": [
+        "-m32",
+        "-Os",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 4498,
+      "encoding_sequences": 1,
+      "elf_sha256": "a9dfd9498a7e4661c6dd7e44278a10d3b780d307e386af8ad922dc12c6e6a5a6",
+      "text_hex": "85d274064a891491ebf6c3",
+      "status": "verified",
+      "seconds": 1.538,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 6 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "a9dfd9498a7e4661c6dd7e44278a10d3b780d307e386af8ad922dc12c6e6a5a6",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 11,
+              "mem": 11,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "7406",
+            "edges": [
+              4100,
+              4106
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 6,
+            "action": "Ax86.Action.branch 0x4#4 0x00000006#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "4a",
+            "edges": [
+              4101
+            ],
+            "length": 1,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.unary (Ax86.Unary32.dec) (Ax86.Reg32.edx), length := 1 })"
+          },
+          {
+            "pc": 4101,
+            "hex": "891491",
+            "edges": [
+              4104
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.edx), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    3)"
+          },
+          {
+            "pc": 4104,
+            "hex": "ebf6",
+            "edges": [
+              4096
+            ],
+            "length": 2,
+            "kind": "jump",
+            "delta": 4294967286,
+            "action": "Ax86.Action.jump 0xfffffff6#32"
+          },
+          {
+            "pc": 4106,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4106
+        ],
+        "unresolved": [],
+        "natural_loops": [
+          {
+            "header": 4096,
+            "latch": 4104,
+            "body": [
+              4096,
+              4098,
+              4100,
+              4101,
+              4104
+            ],
+            "exits": [
+              4106
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fill",
+      "flags": [
+        "-m32",
+        "-O1",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 5139,
+      "encoding_sequences": 1,
+      "elf_sha256": "1aff4882286fd433ab2a5dd9d179daab57c00739d2d48368390cea14e64303ae",
+      "text_hex": "85d2740c8d74260083ea0189149175f8c3",
+      "status": "verified",
+      "seconds": 1.759,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 7 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "1aff4882286fd433ab2a5dd9d179daab57c00739d2d48368390cea14e64303ae",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 17,
+              "mem": 17,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "740c",
+            "edges": [
+              4100,
+              4112
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 12,
+            "action": "Ax86.Action.branch 0x4#4 0x0000000c#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "8d742600",
+            "edges": [
+              4104
+            ],
+            "length": 4,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.esi)\n  { base := some (Ax86.Reg32.esi), index := none, scale := 0x0#2, displacement := 0x00000000#32 }"
+          },
+          {
+            "pc": 4104,
+            "hex": "83ea01",
+            "edges": [
+              4107
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.sub) (Ax86.Reg32.edx) (Ax86.Source32.imm 0x00000001#32),\n      length := 3 })"
+          },
+          {
+            "pc": 4107,
+            "hex": "891491",
+            "edges": [
+              4110
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.edx), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    3)"
+          },
+          {
+            "pc": 4110,
+            "hex": "75f8",
+            "edges": [
+              4112,
+              4104
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 4294967288,
+            "action": "Ax86.Action.branch 0x5#4 0xfffffff8#32"
+          },
+          {
+            "pc": 4112,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4104,
+          4112
+        ],
+        "unresolved": [],
+        "natural_loops": [
+          {
+            "header": 4104,
+            "latch": 4110,
+            "body": [
+              4104,
+              4107,
+              4110
+            ],
+            "exits": [
+              4112
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fill",
+      "flags": [
+        "-m32",
+        "-O2",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie"
+      ],
+      "entry": "0x1000",
+      "certificate_bytes": 10409,
+      "encoding_sequences": 1,
+      "elf_sha256": "9a6f6675bee2210aa8ea2c5f75960ebd426b33087f4431e70a5333398c5afc63",
+      "text_hex": "85d2742a8d42fff6c201741489048189c285c0741a2e8db426000000008d76008d42ff83ea0289048189149175f2c3c3",
+      "status": "verified",
+      "seconds": 3.157,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 18 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "9a6f6675bee2210aa8ea2c5f75960ebd426b33087f4431e70a5333398c5afc63",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4096,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 48,
+              "mem": 48,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4096,
+        "instructions": [
+          {
+            "pc": 4096,
+            "hex": "85d2",
+            "edges": [
+              4098
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.edx) (Ax86.Source32.reg (Ax86.Reg32.edx)),\n      length := 2 })"
+          },
+          {
+            "pc": 4098,
+            "hex": "742a",
+            "edges": [
+              4100,
+              4142
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 42,
+            "action": "Ax86.Action.branch 0x4#4 0x0000002a#32"
+          },
+          {
+            "pc": 4100,
+            "hex": "8d42ff",
+            "edges": [
+              4103
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.edx), index := none, scale := 0x0#2, displacement := 0xffffffff#32 }"
+          },
+          {
+            "pc": 4103,
+            "hex": "f6c201",
+            "edges": [
+              4106
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.testByteImm (Ax86.Reg8.dl) 0x01#8, length := 3 })"
+          },
+          {
+            "pc": 4106,
+            "hex": "7414",
+            "edges": [
+              4108,
+              4128
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 20,
+            "action": "Ax86.Action.branch 0x4#4 0x00000014#32"
+          },
+          {
+            "pc": 4108,
+            "hex": "890481",
+            "edges": [
+              4111
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.eax), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.eax))\n    3)"
+          },
+          {
+            "pc": 4111,
+            "hex": "89c2",
+            "edges": [
+              4113
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.movReg (Ax86.Reg32.edx) (Ax86.Reg32.eax), length := 2 })"
+          },
+          {
+            "pc": 4113,
+            "hex": "85c0",
+            "edges": [
+              4115
+            ],
+            "length": 2,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.test) (Ax86.Reg32.eax) (Ax86.Source32.reg (Ax86.Reg32.eax)),\n      length := 2 })"
+          },
+          {
+            "pc": 4115,
+            "hex": "741a",
+            "edges": [
+              4117,
+              4143
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 26,
+            "action": "Ax86.Action.branch 0x4#4 0x0000001a#32"
+          },
+          {
+            "pc": 4117,
+            "hex": "2e8db42600000000",
+            "edges": [
+              4125
+            ],
+            "length": 8,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.esi)\n  { base := some (Ax86.Reg32.esi), index := none, scale := 0x0#2, displacement := 0x00000000#32 }"
+          },
+          {
+            "pc": 4125,
+            "hex": "8d7600",
+            "edges": [
+              4128
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.esi)\n  { base := some (Ax86.Reg32.esi), index := none, scale := 0x0#2, displacement := 0x00000000#32 }"
+          },
+          {
+            "pc": 4128,
+            "hex": "8d42ff",
+            "edges": [
+              4131
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.edx), index := none, scale := 0x0#2, displacement := 0xffffffff#32 }"
+          },
+          {
+            "pc": 4131,
+            "hex": "83ea02",
+            "edges": [
+              4134
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.sub) (Ax86.Reg32.edx) (Ax86.Source32.imm 0x00000002#32),\n      length := 3 })"
+          },
+          {
+            "pc": 4134,
+            "hex": "890481",
+            "edges": [
+              4137
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.eax), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.eax))\n    3)"
+          },
+          {
+            "pc": 4137,
+            "hex": "891491",
+            "edges": [
+              4140
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.memory\n    (Ax86.MemoryInstruction.store\n      { base := some (Ax86.Reg32.ecx), index := some (Ax86.Reg32.edx), scale := 0x2#2, displacement := 0x00000000#32 }\n      (Ax86.Reg32.edx))\n    3)"
+          },
+          {
+            "pc": 4140,
+            "hex": "75f2",
+            "edges": [
+              4142,
+              4128
+            ],
+            "length": 2,
+            "kind": "branch",
+            "delta": 4294967282,
+            "action": "Ax86.Action.branch 0x5#4 0xfffffff2#32"
+          },
+          {
+            "pc": 4142,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          },
+          {
+            "pc": 4143,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4108,
+          4117,
+          4128,
+          4142,
+          4143
+        ],
+        "unresolved": [],
+        "natural_loops": [
+          {
+            "header": 4128,
+            "latch": 4140,
+            "body": [
+              4128,
+              4131,
+              4134,
+              4137,
+              4140
+            ],
+            "exits": [
+              4142
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pair",
+      "flags": [
+        "-m32",
+        "-Os",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie",
+        "-fomit-frame-pointer",
+        "-mpreferred-stack-boundary=2"
+      ],
+      "entry": "0x1004",
+      "certificate_bytes": 3150,
+      "encoding_sequences": 1,
+      "elf_sha256": "801dbf9e9d9eb6398778ebc1fd17bc07aa92dad7aa50ac983aaaffdf8e4b5929",
+      "text_hex": "8d4101c3e8f7ffffff40c3",
+      "status": "verified",
+      "seconds": 1.056,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 5 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "801dbf9e9d9eb6398778ebc1fd17bc07aa92dad7aa50ac983aaaffdf8e4b5929",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4100,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 11,
+              "mem": 11,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4100,
+        "instructions": [
+          {
+            "pc": 4100,
+            "hex": "e8f7ffffff",
+            "edges": [
+              4096,
+              4105
+            ],
+            "length": 5,
+            "kind": "call",
+            "delta": 4294967287,
+            "action": "Ax86.Action.call 0xfffffff7#32"
+          },
+          {
+            "pc": 4096,
+            "hex": "8d4101",
+            "edges": [
+              4099
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000001#32 }"
+          },
+          {
+            "pc": 4099,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          },
+          {
+            "pc": 4105,
+            "hex": "40",
+            "edges": [
+              4106
+            ],
+            "length": 1,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register { instruction := Ax86.Instruction.unary (Ax86.Unary32.inc) (Ax86.Reg32.eax), length := 1 })"
+          },
+          {
+            "pc": 4106,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4105
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    },
+    {
+      "name": "pair",
+      "flags": [
+        "-m32",
+        "-O1",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie",
+        "-fomit-frame-pointer",
+        "-mpreferred-stack-boundary=2"
+      ],
+      "entry": "0x1004",
+      "certificate_bytes": 3196,
+      "encoding_sequences": 1,
+      "elf_sha256": "4a469e1c7b8bce8b605bde15158138e0b24df64607938f218d8d25974966e6fd",
+      "text_hex": "8d4101c3e8f7ffffff83c001c3",
+      "status": "verified",
+      "seconds": 1.126,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 5 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "4a469e1c7b8bce8b605bde15158138e0b24df64607938f218d8d25974966e6fd",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4100,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 13,
+              "mem": 13,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4100,
+        "instructions": [
+          {
+            "pc": 4100,
+            "hex": "e8f7ffffff",
+            "edges": [
+              4096,
+              4105
+            ],
+            "length": 5,
+            "kind": "call",
+            "delta": 4294967287,
+            "action": "Ax86.Action.call 0xfffffff7#32"
+          },
+          {
+            "pc": 4096,
+            "hex": "8d4101",
+            "edges": [
+              4099
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000001#32 }"
+          },
+          {
+            "pc": 4099,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          },
+          {
+            "pc": 4105,
+            "hex": "83c001",
+            "edges": [
+              4108
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.add) (Ax86.Reg32.eax) (Ax86.Source32.imm 0x00000001#32),\n      length := 3 })"
+          },
+          {
+            "pc": 4108,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4100,
+          4105
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    },
+    {
+      "name": "pair",
+      "flags": [
+        "-m32",
+        "-O2",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-pie",
+        "-fomit-frame-pointer",
+        "-mpreferred-stack-boundary=2"
+      ],
+      "entry": "0x1010",
+      "certificate_bytes": 3361,
+      "encoding_sequences": 2,
+      "elf_sha256": "9acc590f3ae594f4e80195de8863cb71e51e92cd1b338828b2d08b2814c73d6c",
+      "text_hex": "8d4101c32e8db426000000008d742600e8ebffffff83c001c3",
+      "status": "verified",
+      "seconds": 1.261,
+      "unresolved": [],
+      "diagnostics": "'Ax86.Generated.binary' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]\nLean checked 5 sites against the elf input\n\n\n",
+      "report": {
+        "image": {
+          "sha256": "9acc590f3ae594f4e80195de8863cb71e51e92cd1b338828b2d08b2814c73d6c",
+          "mode": "IA-32",
+          "format": "elf",
+          "base": 0,
+          "entry": 4112,
+          "mappings": [
+            {
+              "va": 0,
+              "offset": 0,
+              "size": 148,
+              "mem": 148,
+              "flags": "r"
+            },
+            {
+              "va": 4096,
+              "offset": 4096,
+              "size": 25,
+              "mem": 25,
+              "flags": "rx"
+            }
+          ]
+        },
+        "function": 4112,
+        "instructions": [
+          {
+            "pc": 4112,
+            "hex": "e8ebffffff",
+            "edges": [
+              4096,
+              4117
+            ],
+            "length": 5,
+            "kind": "call",
+            "delta": 4294967275,
+            "action": "Ax86.Action.call 0xffffffeb#32"
+          },
+          {
+            "pc": 4096,
+            "hex": "8d4101",
+            "edges": [
+              4099
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.lea\n  (Ax86.Reg32.eax)\n  { base := some (Ax86.Reg32.ecx), index := none, scale := 0x0#2, displacement := 0x00000001#32 }"
+          },
+          {
+            "pc": 4099,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          },
+          {
+            "pc": 4117,
+            "hex": "83c001",
+            "edges": [
+              4120
+            ],
+            "length": 3,
+            "kind": "next",
+            "delta": 0,
+            "action": "Ax86.Action.linear\n  (Ax86.Operation.register\n    { instruction := Ax86.Instruction.alu (Ax86.ALU.add) (Ax86.Reg32.eax) (Ax86.Source32.imm 0x00000001#32),\n      length := 3 })"
+          },
+          {
+            "pc": 4120,
+            "hex": "c3",
+            "edges": [],
+            "length": 1,
+            "kind": "return",
+            "delta": 0,
+            "action": "Ax86.Action.ret 0x0000#16"
+          }
+        ],
+        "block_starts": [
+          4096,
+          4112,
+          4117
+        ],
+        "unresolved": [],
+        "natural_loops": []
+      }
+    }
+  ]
+}

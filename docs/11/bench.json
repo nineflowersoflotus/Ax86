@@ -1,0 +1,66 @@
+{
+  "save": {
+    "instructions": 4,
+    "blocks": 3,
+    "paths": 2,
+    "site_certificates": 4,
+    "functional_vcs": 1,
+    "source_bytes": 2679,
+    "generation_seconds": 0.2476,
+    "lean_check": {
+      "seconds": 0.4393,
+      "peak_kib": 456276
+    }
+  },
+  "nop_8_ret": {
+    "instructions": 9,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 9,
+    "functional_vcs": 0,
+    "source_bytes": 1903,
+    "generation_seconds": 0.2694,
+    "lean_check": {
+      "seconds": 0.3029,
+      "peak_kib": 436580
+    }
+  },
+  "nop_32_ret": {
+    "instructions": 33,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 33,
+    "functional_vcs": 0,
+    "source_bytes": 4256,
+    "generation_seconds": 0.2478,
+    "lean_check": {
+      "seconds": 0.6146,
+      "peak_kib": 436984
+    }
+  },
+  "nop_128_ret": {
+    "instructions": 129,
+    "blocks": 1,
+    "paths": 1,
+    "site_certificates": 129,
+    "functional_vcs": 0,
+    "source_bytes": 13665,
+    "generation_seconds": 0.2692,
+    "lean_check": {
+      "seconds": 2.0759,
+      "peak_kib": 447860
+    }
+  },
+  "Fill_proof_check": {
+    "seconds": 0.7805,
+    "peak_kib": 488216
+  },
+  "Conditional_proof_check": {
+    "seconds": 0.5606,
+    "peak_kib": 456360
+  },
+  "CallPair_proof_check": {
+    "seconds": 2.3496,
+    "peak_kib": 487016
+  }
+}

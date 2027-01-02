@@ -83,6 +83,14 @@ for cc in range(16):
     for flags in (0, 0x8c5):
         check([0x0f, 128 + cc, 0xf0, 0xff, 0xff, 0xff], flags=flags)
 
+# CMP r/m32, sign-extended imm8 and imm32, with and without SIB.
+for value in (0,1,0x7f,0x80,0xff):
+    check([0x83,0x3d,0,0x20,0,0,value])
+    check([0x83,0x7c,0x24,0xfc,value],stack=True)
+for value in (0,1,0x7fffffff,0x80000000,0xffffffff):
+    check([0x81,0x3d,0,0x20,0,0,*value.to_bytes(4,"little")])
+for sib in range(256):
+    check([0x2e,0x8d,0xb4,sib,0,0,0,0])
 out = subprocess.run(["lake", "env", "lean", "--run", "tests/Differential.lean"],
                      input="\n".join(rows) + "\n", text=True, stdout=subprocess.PIPE, check=True)
 lines = out.stdout.splitlines()

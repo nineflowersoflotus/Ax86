@@ -4,7 +4,7 @@ import Ax86.Binary.ModRM
 
 namespace Ax86
 
-/-- Unprefixed IA-32, default operand and address sizes both 32. -/
+/-- IA-32 (CS override supported on LEA only), default operand and address sizes both 32. -/
 inductive Action where
   | linear (op : Operation)
   | lea (dst : Reg32) (addr : EffectiveAddress)
@@ -133,6 +133,14 @@ private def parseAction : Parser32 Action := fun bytes => do
   let (op, bs) ← byteP bytes
   let k := op.toNat
   if k == 216 || k == 217 || k == 219 || k == 220 || k == 222 || k == 221 || k == 223 then return ← parseFP op bs
+  -- LEA computes the effective offset without dereferencing a segment.
+  if k == 0x2e then
+    let (second, rest) ← byteP bs
+    if second != 0x8d then throw (.unsupported op)
+    let (b, args) ← byteP rest
+    let dst ← asReg second (decodeModRM b).reg
+    let (.mem a, tail) ← parseRM b args | throw (.unsupported op)
+    return (.lea dst a, tail)
   if k == 0xc3 then return (.ret 0, bs)
   if k == 0xc2 then
     let (l, rest) ← byteP bs
@@ -202,6 +210,10 @@ private def parseAction : Parser32 Action := fun bytes => do
       (k < 64 && (k % 8 == 1 || k % 8 == 3) && (group (k / 8)).isSome) then
     let (b, rest) ← byteP bs
     let m := decodeModRM b
+    if (k == 129 || k == 131) && m.reg == 7 && m.mode != 3 then
+      let (.mem a, args) ← parseRM b rest | throw (.unsupported op)
+      let (v, tail) ← if k == 131 then signedP args else wordP args
+      return (.linear (.memory (.cmpImm a v) (bytes.length - tail.length)), tail)
     if m.mode != 3 then throw (.unsupported op)
     let r ← asReg op m.rm
     if k == 247 || k == 255 then
@@ -285,6 +297,32 @@ theorem sib_reassemble (b : Word8) :
 /-- Independent encoding grammar for a small, explicitly scoped subset.
     No rule mentions a parser. Length is fixed by the architectural form. -/
 inductive Encoding : List Word8 → Packet → Prop where
+  | cmpAbsolute8 (a b c d v : Word8) : Encoding [0x83,0x3d,a,b,c,d,v]
+      ⟨.linear (.memory (.cmpImm {displacement := littleEndian32 a b c d}
+        (BitVec.ofInt 32 (signedByte v))) 7),7⟩
+  | cmpAbsolute32 (a b c d w x y z : Word8) : Encoding [0x81,0x3d,a,b,c,d,w,x,y,z]
+      ⟨.linear (.memory (.cmpImm {displacement := littleEndian32 a b c d}
+        (littleEndian32 w x y z)) 10),10⟩
+  | csLeaESI (a b c d : Word8) : Encoding [0x2e,0x8d,0xb4,0x26,a,b,c,d]
+      ⟨.lea .esi {base := some .esi,displacement := littleEndian32 a b c d},8⟩
+  | leaESIsib (v : Word8) : Encoding [0x8d,0x74,0x26,v]
+      ⟨.lea .esi {base := some .esi,displacement := BitVec.ofInt 32 (signedByte v)},4⟩
+  | leaESI (v : Word8) : Encoding [0x8d,0x76,v]
+      ⟨.lea .esi {base := some .esi,displacement := BitVec.ofInt 32 (signedByte v)},3⟩
+  | leaEDX (v : Word8) : Encoding [0x8d,0x42,v]
+      ⟨.lea .eax {base := some .edx,displacement := BitVec.ofInt 32 (signedByte v)},3⟩
+  | sibEAX : Encoding [0x89,0x04,0x81]
+      ⟨.linear (.memory (.store {base := some .ecx,index := some .eax,scale := 2} .eax) 3),3⟩
+  | addEAXi8 (v : Word8) : Encoding [0x83,0xc0,v]
+      ⟨.linear (.register ⟨.alu .add .eax (.imm (BitVec.ofInt 32 (signedByte v))),3⟩),3⟩
+  | subEDXi8 (v : Word8) : Encoding [0x83,0xea,v]
+      ⟨.linear (.register ⟨.alu .sub .edx (.imm (BitVec.ofInt 32 (signedByte v))),3⟩),3⟩
+  | testEAX : Encoding [0x85,0xc0]
+      ⟨.linear (.register ⟨.alu .test .eax (.reg .eax),2⟩),2⟩
+  | testDL (v : Word8) : Encoding [0xf6,0xc2,v]
+      ⟨.linear (.register ⟨.testByteImm .dl v,3⟩),3⟩
+  | copyEAX : Encoding [0x89,0xc2]
+      ⟨.linear (.register ⟨.movReg .edx .eax,2⟩),2⟩
   | decEDX : Encoding [0x4a] ⟨.linear (.register ⟨.unary .dec .edx,1⟩),1⟩
   | incEAX : Encoding [0x40] ⟨.linear (.register ⟨.unary .inc .eax,1⟩),1⟩
   | sibIndex : Encoding [0x89,0x14,0x91] ⟨.linear (.memory (.store {base := some .ecx,index := some .edx,scale := 2} .edx) 3),3⟩
@@ -325,6 +363,26 @@ theorem Encoding.decode {bs p} (h : Encoding bs p) (tail : List Word8) :
   cases h <;> try rw [disp8_bits]
   all_goals apply aux
   all_goals try rfl
+  case cmpAbsolute8 a b c d v =>
+    change Except.ok (Action.linear (Operation.memory (.cmpImm _ _) 
+      (([0x83,0x3d,a,b,c,d,v] ++ tail).length - tail.length)),tail) = _
+    rw [List.length_append,Nat.add_sub_cancel]
+    rfl
+  case cmpAbsolute32 a b c d w x y z =>
+    change Except.ok (Action.linear (Operation.memory (.cmpImm _ _) 
+      (([0x81,0x3d,a,b,c,d,w,x,y,z] ++ tail).length - tail.length)),tail) = _
+    rw [List.length_append,Nat.add_sub_cancel]
+    rfl
+  case sibEAX =>
+    change Except.ok (Action.linear (Operation.memory (.store _ .eax) 
+      (([0x89,0x04,0x81] ++ tail).length - tail.length)),tail) = _
+    rw [List.length_append,Nat.add_sub_cancel]
+    rfl
+  case copyEAX =>
+    change Except.ok (Action.linear (Operation.register ⟨.movReg .edx .eax,
+      (([0x89,0xc2] ++ tail).length - tail.length)⟩),tail) = _
+    rw [List.length_append,Nat.add_sub_cancel]
+    rfl
   case sibIndex =>
     change Except.ok (Action.linear (Operation.memory (MemoryInstruction.store _ .edx)
       (([0x89,0x14,0x91] ++ tail).length - tail.length)),tail) = _
@@ -346,6 +404,18 @@ theorem Encoding.decode {bs p} (h : Encoding bs p) (tail : List Word8) :
 
 /-- Scope is specified only by the leading bytes, with arbitrary trailing data. -/
 inductive Covered : List Word8 → Prop where
+  | cmpAbsolute8 (a b c d v xs) : Covered (0x83 :: 0x3d :: a :: b :: c :: d :: v :: xs)
+  | cmpAbsolute32 (a b c d w x y z xs) : Covered (0x81 :: 0x3d :: a :: b :: c :: d :: w :: x :: y :: z :: xs)
+  | csLeaESI (a b c d xs) : Covered (0x2e :: 0x8d :: 0xb4 :: 0x26 :: a :: b :: c :: d :: xs)
+  | leaESIsib (v xs) : Covered (0x8d :: 0x74 :: 0x26 :: v :: xs)
+  | leaESI (v xs) : Covered (0x8d :: 0x76 :: v :: xs)
+  | leaEDX (v xs) : Covered (0x8d :: 0x42 :: v :: xs)
+  | sibEAX (xs) : Covered (0x89 :: 0x04 :: 0x81 :: xs)
+  | addEAXi8 (v xs) : Covered (0x83 :: 0xc0 :: v :: xs)
+  | subEDXi8 (v xs) : Covered (0x83 :: 0xea :: v :: xs)
+  | testEAX (xs) : Covered (0x85 :: 0xc0 :: xs)
+  | testDL (v xs) : Covered (0xf6 :: 0xc2 :: v :: xs)
+  | copyEAX (xs) : Covered (0x89 :: 0xc2 :: xs)
   | decEDX (xs) : Covered (0x4a :: xs)
   | incEAX (xs) : Covered (0x40 :: xs)
   | sibIndex (xs) : Covered (0x89 :: 0x14 :: 0x91 :: xs)
@@ -374,6 +444,18 @@ theorem decoder_sound {bs p tail} (scope : Covered bs)
     cases hd
     exact ⟨_, rfl, he⟩
   cases scope with
+  | cmpAbsolute8 a b c d v xs => exact aux _ xs _ (.cmpAbsolute8 a b c d v) h
+  | cmpAbsolute32 a b c d w x y z xs => exact aux _ xs _ (.cmpAbsolute32 a b c d w x y z) h
+  | csLeaESI a b c d xs => exact aux _ xs _ (.csLeaESI a b c d) h
+  | leaESIsib v xs => exact aux _ xs _ (.leaESIsib v) h
+  | leaESI v xs => exact aux _ xs _ (.leaESI v) h
+  | leaEDX v xs => exact aux _ xs _ (.leaEDX v) h
+  | sibEAX xs => exact aux _ xs _ (.sibEAX) h
+  | addEAXi8 v xs => exact aux _ xs _ (.addEAXi8 v) h
+  | subEDXi8 v xs => exact aux _ xs _ (.subEDXi8 v) h
+  | testEAX xs => exact aux _ xs _ (.testEAX) h
+  | testDL v xs => exact aux _ xs _ (.testDL v) h
+  | copyEAX xs => exact aux _ xs _ (.copyEAX) h
   | decEDX xs => exact aux _ xs _ (.decEDX) h
   | incEAX xs => exact aux _ xs _ (.incEAX) h
   | sibIndex xs => exact aux _ xs _ (.sibIndex) h

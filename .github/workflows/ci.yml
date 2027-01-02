@@ -36,7 +36,7 @@ jobs:
       - name: Reject proof placeholders
         shell: bash
         run: |
-          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' Ax86 Ax86.lean Ax86Tests.lean tests tools integration --exclude-dir=.lake; then
+          if grep -REn '\b(sorry|admit|axiom)\b' --include='*.lean' --include='*.lean.in' docs/11 Ax86 Ax86.lean Ax86Tests.lean tests tools integration --exclude-dir=.lake; then
             exit 1
           else
             status=$?
@@ -51,6 +51,9 @@ jobs:
           "$py" -m pip install --only-binary=:all: unicorn==2.1.4
           "$py" tests/differential.py
           "$py" tests/engine.py
+          "$py" tests/layouts.py
+          lake env lean docs/11/Audit.lean
+          lake env lean docs/11/Impulse.lean
 
       - name: Compare rounding, stack and status with native x87
         run: python3 tests/x87.py
@@ -64,4 +67,7 @@ jobs:
         run: python3 tests/bully_bytes.py --velocity
 
       - name: Build pinned Mathlib physics integration
-        run: bash integration/build.sh
+        run: |
+          bash integration/build.sh
+          cd integration
+          lake env lean ../docs/11/MathAudit.lean

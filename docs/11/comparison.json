@@ -1,0 +1,74 @@
+[
+  {
+    "name": "save",
+    "optimization": "-Os",
+    "sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+    "base": "verified",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "save",
+    "optimization": "-O1",
+    "sha256": "f142047d4ad4f94298d4e80e73093c52f1a87a166d58bc7198a687a80ff2111c",
+    "base": "verified",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "save",
+    "optimization": "-O2",
+    "sha256": "dd62b878b455f65273489d3ce9bdd34e7b5eef7e2036ae24ad8a9c4db72ab1c9",
+    "base": "verified",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "fill",
+    "optimization": "-Os",
+    "sha256": "a9dfd9498a7e4661c6dd7e44278a10d3b780d307e386af8ad922dc12c6e6a5a6",
+    "base": "verified",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "fill",
+    "optimization": "-O1",
+    "sha256": "1aff4882286fd433ab2a5dd9d179daab57c00739d2d48368390cea14e64303ae",
+    "base": "verification_failed",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "fill",
+    "optimization": "-O2",
+    "sha256": "9a6f6675bee2210aa8ea2c5f75960ebd426b33087f4431e70a5333398c5afc63",
+    "base": "incomplete_cfg",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "pair",
+    "optimization": "-Os",
+    "sha256": "801dbf9e9d9eb6398778ebc1fd17bc07aa92dad7aa50ac983aaaffdf8e4b5929",
+    "base": "verified",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "pair",
+    "optimization": "-O1",
+    "sha256": "4a469e1c7b8bce8b605bde15158138e0b24df64607938f218d8d25974966e6fd",
+    "base": "verification_failed",
+    "current": "verified",
+    "sequences": 1
+  },
+  {
+    "name": "pair",
+    "optimization": "-O2",
+    "sha256": "9acc590f3ae594f4e80195de8863cb71e51e92cd1b338828b2d08b2814c73d6c",
+    "base": "verification_failed",
+    "current": "verified",
+    "sequences": 2
+  }
+]

@@ -508,6 +508,54 @@ example : ∃ t, runFuel 19 thirds = .ok t ∧ t.eip = 0x46a840 := by
   obtain ⟨_,r,i,_⟩ := prepared validEntry validInputs validFinish
   obtain ⟨t,rt,post,_⟩ := linear_impulse_execution i
   exact ⟨t,joinRun (n := 13) (m := 6) r rt,post.ip⟩
+
+example (pick : VC.Schedule) : ∃ t, VC.replay pick 19 thirds = .ok t ∧ t.eip = 0x46a840 ∧
+    t.regs = thirds.regs ∧ VC.Frame (writes thirds) thirds.memory t.memory := by
+  obtain ⟨_,r,i,_⟩ := prepared validEntry validInputs validFinish
+  obtain ⟨t,rt,post,_⟩ := linear_impulse_execution i
+  have run := joinRun (n := 13) (m := 6) r rt
+  obtain ⟨g,rr⟩ := impulse_stable validEntry validInputs validFinish run pick thirds.flags
+  exact ⟨{t with flags := g},rr,post.ip,impulse_frame (t := t) validEntry validInputs validFinish run⟩
+
+private theorem validHorizontal : HorizontalInput thirds 0x40400000 53
+    0x40000000 0xc0800000 0x40000000 0x3eaaaaab 0x3f2aaaab 0xbfaaaaab 0x3f2aaaab
+    0x3f800000 0x40000000 := by
+  have e := validEntry
+  have v := validInputs
+  have f := validFinish
+  refine ⟨e.ip,e.cfg,e.free,e.free2,e.normal,e.read,v.pos,v.nz,v.ext,v.lo,v.range,v.pack,
+    v.x,v.y,v.zed,v.rx,v.ry,v.rz,by native_decide,by native_decide,f.nx,f.ny,f.nj,f.nk,
+    f.ax,f.ay,?_,?_,?_⟩
+  · intro a ha
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at ha
+    rcases ha with rfl|rfl|rfl|rfl
+    · exact ⟨0x3f000000,by native_decide⟩
+    · exact ⟨0x3f000000,by native_decide⟩
+    · exact ⟨0,by native_decide⟩
+    · exact ⟨0,by native_decide⟩
+  · intro a ha b hb
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at ha hb
+    rcases ha with rfl|rfl|rfl|rfl <;> rcases hb with rfl|rfl <;>
+      unfold Separate Memory.Away32 <;> native_decide
+  · have h : ∀ i : Fin 87, ¬ writes thirds (0x46a7e9 + BitVec.ofNat 32 i.val) := by
+      unfold writes VC.word Memory.Away32
+      native_decide
+    exact fun i hi => h ⟨i,hi⟩
+
+example : BytesAt thirds.memory 0x46a7e9 horizontal := fetched (by native_decide)
+
+def gateIP (v : Word32) : Option Word32 :=
+  let s := fixture 0x85cb70 (Power.compareSite.bytes ++ Power.jzSite.bytes)
+  (runFuel 2 {s with memory := putWord s.memory 0x020eacc0 v}).toOption.map State.eip
+
+example : gateIP 0 = some 0x85cbab := by native_decide
+example : gateIP 0x80000000 = some 0x85cb79 := by native_decide
+example : executeMemory (.cmpImm Power.selector 0) State.initial =
+    .error (.read 0x020eacc0) := rfl
+example : (decodePacket [0x2e,0x90]).toOption.isNone = true := by native_decide
+example : (Image.pe ⟨#[77,90]⟩).isNone = true := by native_decide
+example : (Image.elf ⟨#[127,69,76,70]⟩).isNone = true := by native_decide
+example : (VC.Term.add (.lit 255) (.lit 2) : VC.Term 8).norm = .lit 1 := rfl
 end VelocityRegression
 
 namespace EngineRegression

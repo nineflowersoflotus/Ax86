@@ -1,0 +1,28 @@
++ python3 -B tools/compiler_matrix.py --strict
++ mv ../matrix12.json docs/11/matrix.json
++ python3 -B tests/layouts.py
+Lean verified all 7 distinct linked layouts from 9 GCC builds
++ for script in differential engine x87 steering
++ python3 -B tests/differential.py
+2968 differential cases passed
++ for script in differential engine x87 steering
++ python3 -B tests/engine.py
+Loop and inline proof replay passed. Rejected shallow plans and mutated SIB/LEA
+Inverse block replay passed. Rejected split instruction and altered reload
+Recompiled three fixtures; loader, CFG, certificate and rejection tests passed
+173 whole-function Unicorn cases passed
++ for script in differential engine x87 steering
++ python3 -B tests/x87.py
+3504 x87 cases passed
++ for script in differential engine x87 steering
++ python3 -B tests/steering.py
+672 steering x87 cases passed
++ python3 -B tests/bully_bytes.py ../evidence/Bully.exe
+8 Lean byte ranges match fixture (173 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
++ python3 -B tests/bully_bytes.py --velocity ../evidence/Bully.exe
+7 Lean byte ranges match fixture (254 bytes)
+SHA-256 and all instruction/constant ranges verified against PE32 image
++ python3 -B tools/bench.py
+Proof placeholder and explicit axiom scan passed
+Compared 9 identical ELF hashes and instruction streams, with independent encoding derivations on each current layout
